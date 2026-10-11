@@ -20,6 +20,7 @@ public final class DockPanelController: NSObject, NSWindowDelegate {
     private var globalClickMonitor: Any?
     private let config = DockConfig.shared
     private var cancellables = Set<AnyCancellable>()
+    private weak var currentStatusButton: NSStatusBarButton?
 
     public var isVisible: Bool {
         panel?.isVisible ?? false
@@ -40,12 +41,15 @@ public final class DockPanelController: NSObject, NSWindowDelegate {
         .debounce(for: .milliseconds(50), scheduler: RunLoop.main)
         .sink { [weak self] in
             guard let self = self, let p = self.panel, p.isVisible else { return }
-            self.updatePanelGeometry(panel: p, statusButton: nil)
+            self.updatePanelGeometry(panel: p, statusButton: self.currentStatusButton)
         }
         .store(in: &cancellables)
     }
 
     public func togglePanel(relativeTo statusButton: NSStatusBarButton? = nil) {
+        if let button = statusButton {
+            self.currentStatusButton = button
+        }
         if isVisible {
             hidePanel()
         } else {
@@ -54,9 +58,12 @@ public final class DockPanelController: NSObject, NSWindowDelegate {
     }
 
     public func showPanel(relativeTo statusButton: NSStatusBarButton? = nil) {
+        if let button = statusButton {
+            self.currentStatusButton = button
+        }
         let p = getOrCreatePanel()
 
-        updatePanelGeometry(panel: p, statusButton: statusButton)
+        updatePanelGeometry(panel: p, statusButton: self.currentStatusButton)
 
         p.alphaValue = 0.0
         p.orderFrontRegardless()
@@ -75,8 +82,7 @@ public final class DockPanelController: NSObject, NSWindowDelegate {
                 guard let self = self, let panel = self.panel, panel.isVisible else { return }
                 let mouseLoc = NSEvent.mouseLocation
                 if !panel.frame.contains(mouseLoc) {
-                    // Check if clicked the status bar button itself
-                    if let btn = statusButton, let btnWin = btn.window {
+                    if let btn = self.currentStatusButton, let btnWin = btn.window {
                         let btnFrame = btnWin.convertToScreen(btn.bounds)
                         if btnFrame.contains(mouseLoc) {
                             return
@@ -116,7 +122,7 @@ public final class DockPanelController: NSObject, NSWindowDelegate {
         }
 
         let p = DockKeyPanel(
-            contentRect: NSRect(x: 0, y: 0, width: config.customWidth, height: 260),
+            contentRect: NSRect(x: 0, y: 0, width: 480, height: 220),
             styleMask: [.borderless, .nonactivatingPanel],
             backing: .buffered,
             defer: false
@@ -144,6 +150,8 @@ public final class DockPanelController: NSObject, NSWindowDelegate {
         )
 
         let hostingView = NSHostingView(rootView: overlayView)
+        hostingView.autoresizingMask = [.width, .height]
+        hostingView.frame = p.contentView?.bounds ?? NSRect(x: 0, y: 0, width: 480, height: 220)
         p.contentView = hostingView
 
         self.panel = p
@@ -155,15 +163,12 @@ public final class DockPanelController: NSObject, NSWindowDelegate {
 
         let screenFrame = screen.visibleFrame
 
-        let desiredWidth: CGFloat
-        switch config.widthMode {
-        case .compact: desiredWidth = min(DockWidthMode.compact.baseWidth, screenFrame.width - 40)
-        case .medium: desiredWidth = min(DockWidthMode.medium.baseWidth, screenFrame.width - 40)
-        case .wide: desiredWidth = min(DockWidthMode.wide.baseWidth, screenFrame.width - 40)
-        case .screenWidth: desiredWidth = screenFrame.width - 32
-        }
-
-        let actualWidth = max(desiredWidth, min(config.customWidth, screenFrame.width - 32))
+        // Calculate dynamic width based on number of items and icon size
+        let itemWidth: CGFloat = config.iconSize + 22
+        let appsInRow = min(config.maxAppsPerRow, max(1, config.items.count))
+        let gridContentWidth = CGFloat(appsInRow) * itemWidth + CGFloat(max(0, appsInRow - 1)) * 12 + 64
+        let minDockWidth: CGFloat = 460
+        let actualWidth = max(minDockWidth, min(gridContentWidth, screenFrame.width - 40))
 
         // Calculate height based on rows of apps
         let itemsCount = max(1, config.items.count)
@@ -173,12 +178,17 @@ public final class DockPanelController: NSObject, NSWindowDelegate {
         let estimatedHeight = min(560, max(minHeight, CGFloat(92 + (rows * Int(rowHeight)))))
 
         // Anchor below menu bar
-        let topY = screenFrame.maxY - 6 // Right beneath menu bar
+        let topY = screenFrame.maxY - 6
         let originX: CGFloat
 
-        if let button = statusButton, let btnWin = button.window {
+        let buttonToUse = statusButton ?? currentStatusButton
+        if let button = buttonToUse, let btnWin = button.window {
             let btnScreenRect = btnWin.convertToScreen(button.bounds)
             let idealX = btnScreenRect.midX - (actualWidth / 2)
+            originX = min(max(screenFrame.minX + 16, idealX), screenFrame.maxX - actualWidth - 16)
+        } else if panel.isVisible && panel.frame.origin.x > screenFrame.minX {
+            let currentMidX = panel.frame.midX
+            let idealX = currentMidX - (actualWidth / 2)
             originX = min(max(screenFrame.minX + 16, idealX), screenFrame.maxX - actualWidth - 16)
         } else {
             originX = screenFrame.midX - (actualWidth / 2)
@@ -186,7 +196,7 @@ public final class DockPanelController: NSObject, NSWindowDelegate {
 
         let originY = topY - estimatedHeight
 
-        panel.setFrame(NSRect(x: originX, y: originY, width: actualWidth, height: estimatedHeight), display: true)
+        panel.setFrame(NSRect(x: originX, y: originY, width: actualWidth, height: estimatedHeight), display: true, animate: panel.isVisible)
     }
 
     public func windowDidResignKey(_ notification: Notification) {
