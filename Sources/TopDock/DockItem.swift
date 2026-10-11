@@ -1,6 +1,30 @@
 import Foundation
 import Cocoa
 
+/// High-performance in-memory cache for application icons to avoid redundant disk I/O on every render cycle.
+public final class AppIconCache: @unchecked Sendable {
+    public static let shared = AppIconCache()
+    private let cache = NSCache<NSString, NSImage>()
+
+    private init() {
+        cache.countLimit = 300
+    }
+
+    public func icon(forPath path: String, bundleIdentifier: String = "") -> NSImage {
+        let key = "\(path)|\(bundleIdentifier)" as NSString
+        if let cached = cache.object(forKey: key) {
+            return cached
+        }
+        let image = DockItem.cleanAppIcon(forPath: path, bundleIdentifier: bundleIdentifier)
+        cache.setObject(image, forKey: key)
+        return image
+    }
+
+    public func clear() {
+        cache.removeAllObjects()
+    }
+}
+
 public struct DockItem: Identifiable, Codable, Equatable {
     public var id: UUID
     public var name: String
@@ -15,14 +39,19 @@ public struct DockItem: Identifiable, Codable, Equatable {
     }
 
     public var icon: NSImage {
-        Self.cleanAppIcon(forPath: path, bundleIdentifier: bundleIdentifier)
+        AppIconCache.shared.icon(forPath: path, bundleIdentifier: bundleIdentifier)
     }
 
     public var isRunning: Bool {
         if !bundleIdentifier.isEmpty {
-            return !NSRunningApplication.runningApplications(withBundleIdentifier: bundleIdentifier).isEmpty
+            let running = !NSRunningApplication.runningApplications(withBundleIdentifier: bundleIdentifier).isEmpty
+            if running { return true }
         }
-        return false
+        let appName = (path as NSString).lastPathComponent
+        return NSWorkspace.shared.runningApplications.contains { app in
+            app.bundleURL?.lastPathComponent == appName ||
+            app.localizedName == name
+        }
     }
 
     public func launch() {

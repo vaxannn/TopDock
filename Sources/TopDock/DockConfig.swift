@@ -166,6 +166,28 @@ public final class DockConfig: ObservableObject {
         items.move(fromOffsets: source, toOffset: destination)
     }
 
+    public func moveItem(from sourceId: UUID, to targetId: UUID) {
+        guard let sourceIndex = items.firstIndex(where: { $0.id == sourceId }),
+              let targetIndex = items.firstIndex(where: { $0.id == targetId }),
+              sourceIndex != targetIndex else { return }
+
+        let item = items.remove(at: sourceIndex)
+        items.insert(item, at: targetIndex)
+    }
+
+    @discardableResult
+    public func addApplication(from url: URL) -> Bool {
+        guard url.pathExtension == "app" || FileManager.default.fileExists(atPath: url.path) else { return false }
+        let bundle = Bundle(url: url)
+        let displayName = (bundle?.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String)
+            ?? (bundle?.object(forInfoDictionaryKey: "CFBundleName") as? String)
+            ?? url.deletingPathExtension().lastPathComponent
+        let bundleId = bundle?.bundleIdentifier ?? ""
+        let newItem = DockItem(name: displayName, bundleIdentifier: bundleId, path: url.path)
+        addItem(newItem)
+        return true
+    }
+
     private func defaultInstalledApps() -> [DockItem] {
         var defaultApps: [DockItem] = []
         let candidates: [(name: String, bundleId: String, path: String)] = [
