@@ -1,60 +1,12 @@
 import SwiftUI
 import Cocoa
 import UniformTypeIdentifiers
-import IOKit.ps
-
-// MARK: - Live System Info Manager (Clock, Battery, Charging)
-@MainActor
-final class SystemInfoManager: ObservableObject {
-    static let shared = SystemInfoManager()
-
-    @Published var timeString: String = ""
-    @Published var batteryPercentage: Int? = nil
-    @Published var isCharging: Bool = false
-
-    private var timer: Timer?
-
-    private init() {
-        updateTime()
-        updateBattery()
-
-        timer = Timer.scheduledTimer(withTimeInterval: 5.0, repeats: true) { [weak self] _ in
-            Task { @MainActor in
-                self?.updateTime()
-                self?.updateBattery()
-            }
-        }
-    }
-
-    func updateTime() {
-        let formatter = DateFormatter()
-        formatter.dateFormat = "HH:mm"
-        timeString = formatter.string(from: Date())
-    }
-
-    func updateBattery() {
-        guard let snapshot = IOPSCopyPowerSourcesInfo()?.takeRetainedValue(),
-              let sources = IOPSCopyPowerSourcesList(snapshot)?.takeRetainedValue() as? [CFTypeRef] else {
-            batteryPercentage = nil
-            return
-        }
-        for source in sources {
-            guard let desc = IOPSGetPowerSourceDescription(snapshot, source)?.takeUnretainedValue() as? [String: Any],
-                  let capacity = desc[kIOPSCurrentCapacityKey] as? Int else { continue }
-            batteryPercentage = capacity
-            isCharging = (desc[kIOPSIsChargingKey] as? Bool) ?? false
-            return
-        }
-        batteryPercentage = nil
-    }
-}
 
 // MARK: - Main Dock Overlay View
 public struct DockOverlayView: View {
     @ObservedObject var config: DockConfig
     @ObservedObject var searchManager: AppSearchManager
     @ObservedObject var uiState: DockUIState = .shared
-    @ObservedObject var systemInfo: SystemInfoManager = .shared
 
     var onLaunchApp: () -> Void
     var onOpenSettings: () -> Void
@@ -92,96 +44,69 @@ public struct DockOverlayView: View {
 
     public var body: some View {
         ZStack {
-            // Liquid Frosted Glass Base
+            // Ultra-Transparent Frosted Glass Blur Base
             VisualEffectView(material: config.glassStyle.nsMaterial, blendingMode: .behindWindow)
-                .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
 
-            // Glossy Liquid Reflection Overlay
-            RoundedRectangle(cornerRadius: 22, style: .continuous)
+            // Minimalist Subtle Translucent Gradient
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
                 .fill(
                     LinearGradient(
                         colors: [
-                            Color.white.opacity(0.18),
-                            Color.white.opacity(0.04),
-                            Color.black.opacity(0.15)
+                            Color.white.opacity(0.06),
+                            Color.white.opacity(0.01),
+                            Color.black.opacity(0.06)
                         ],
                         startPoint: .top,
                         endPoint: .bottom
                     )
                 )
 
-            // Specular Border Stroke
-            RoundedRectangle(cornerRadius: 22, style: .continuous)
+            // Minimalist Hairline Specular Border
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
                 .strokeBorder(
                     LinearGradient(
                         colors: [
-                            Color.white.opacity(0.35),
-                            Color.white.opacity(0.10),
-                            Color.black.opacity(0.20)
+                            Color.white.opacity(0.20),
+                            Color.white.opacity(0.06),
+                            Color.white.opacity(0.03)
                         ],
                         startPoint: .top,
                         endPoint: .bottom
                     ),
-                    lineWidth: 1
+                    lineWidth: 0.75
                 )
 
-            VStack(spacing: 12) {
-                // Top Control, Status & Search Bar
+            VStack(spacing: 10) {
+                // Top Control & Search Bar (Minimalist, Clock & Battery removed)
                 HStack(spacing: 8) {
                     // Logo / Title
                     HStack(spacing: 5) {
                         Image(systemName: "dock.rectangle")
-                            .font(.system(size: 13, weight: .bold))
+                            .font(.system(size: 12, weight: .semibold))
                             .foregroundStyle(
                                 LinearGradient(
-                                    colors: [Color.cyan, Color.purple],
+                                    colors: [Color.cyan, Color.purple.opacity(0.8)],
                                     startPoint: .topLeading,
                                     endPoint: .bottomTrailing
                                 )
                             )
                         Text("TopDock")
-                            .font(.system(size: 13, weight: .bold, design: .rounded))
-                            .foregroundColor(.white.opacity(0.95))
+                            .font(.system(size: 12, weight: .bold, design: .rounded))
+                            .foregroundColor(.white.opacity(0.9))
                     }
                     .padding(.leading, 2)
 
-                    // Live Status Pill (Time & Battery)
-                    HStack(spacing: 6) {
-                        if !systemInfo.timeString.isEmpty {
-                            Text(systemInfo.timeString)
-                                .font(.system(size: 10, weight: .semibold, design: .monospaced))
-                                .foregroundColor(.white.opacity(0.8))
-                        }
-
-                        if let battery = systemInfo.batteryPercentage {
-                            HStack(spacing: 2) {
-                                Image(systemName: systemInfo.isCharging ? "bolt.batteryblock.fill" : (battery > 20 ? "battery.100" : "battery.25"))
-                                    .font(.system(size: 9))
-                                    .foregroundColor(systemInfo.isCharging ? .green : (battery > 20 ? .white.opacity(0.7) : .red))
-                                Text("\(battery)%")
-                                    .font(.system(size: 9, weight: .medium))
-                                    .foregroundColor(.white.opacity(0.7))
-                            }
-                        }
-                    }
-                    .padding(.horizontal, 7)
-                    .padding(.vertical, 4)
-                    .background(
-                        Capsule()
-                            .fill(Color.white.opacity(0.08))
-                            .overlay(Capsule().stroke(Color.white.opacity(0.1), lineWidth: 0.5))
-                    )
-
                     // Running Filter Toggle Pill
                     Button(action: {
-                        withAnimation(.easeInOut(duration: 0.2)) {
+                        withAnimation(.easeInOut(duration: 0.18)) {
                             uiState.filterRunningOnly.toggle()
                         }
                     }) {
                         HStack(spacing: 4) {
                             Circle()
-                                .fill(runningCount > 0 ? Color.cyan : Color.gray)
-                                .frame(width: 5, height: 5)
+                                .fill(runningCount > 0 ? Color.cyan : Color.white.opacity(0.3))
+                                .frame(width: 4.5, height: 4.5)
                             Text(uiState.filterRunningOnly ? "Ակտիվ (\(runningCount))" : "Բոլորը (\(config.items.count))")
                                 .font(.system(size: 10, weight: .medium))
                         }
@@ -189,10 +114,10 @@ public struct DockOverlayView: View {
                         .padding(.vertical, 4)
                         .background(
                             Capsule()
-                                .fill(uiState.filterRunningOnly ? Color.cyan.opacity(0.25) : Color.white.opacity(0.07))
-                                .overlay(Capsule().stroke(uiState.filterRunningOnly ? Color.cyan.opacity(0.4) : Color.white.opacity(0.1), lineWidth: 0.5))
+                                .fill(uiState.filterRunningOnly ? Color.cyan.opacity(0.20) : Color.white.opacity(0.05))
+                                .overlay(Capsule().stroke(uiState.filterRunningOnly ? Color.cyan.opacity(0.35) : Color.white.opacity(0.08), lineWidth: 0.5))
                         )
-                        .foregroundColor(.white.opacity(0.9))
+                        .foregroundColor(.white.opacity(0.85))
                     }
                     .buttonStyle(.plain)
                     .help("Զտել ըստ աշխատող հավելվածների")
@@ -200,21 +125,21 @@ public struct DockOverlayView: View {
                     // Quick App Search Input
                     ZStack(alignment: .leading) {
                         if searchManager.searchQuery.isEmpty {
-                            Text("Որոնել (օր. Telegram, Safari)...")
+                            Text("Որոնել...")
                                 .font(.system(size: 11))
-                                .foregroundColor(.white.opacity(0.45))
-                                .padding(.leading, 26)
+                                .foregroundColor(.white.opacity(0.40))
+                                .padding(.leading, 24)
                                 .allowsHitTesting(false)
                         }
 
-                        HStack(spacing: 6) {
+                        HStack(spacing: 5) {
                             Image(systemName: "magnifyingglass")
-                                .font(.system(size: 11, weight: .medium))
-                                .foregroundColor(.white.opacity(0.55))
+                                .font(.system(size: 10, weight: .medium))
+                                .foregroundColor(.white.opacity(0.50))
 
                             TextField("", text: $searchManager.searchQuery)
                                 .textFieldStyle(.plain)
-                                .font(.system(size: 12))
+                                .font(.system(size: 11))
                                 .foregroundColor(.white)
                                 .frame(maxWidth: .infinity)
                                 .onSubmit {
@@ -224,20 +149,20 @@ public struct DockOverlayView: View {
                             if !searchManager.searchQuery.isEmpty {
                                 Button(action: { searchManager.searchQuery = "" }) {
                                     Image(systemName: "xmark.circle.fill")
-                                        .font(.system(size: 11))
-                                        .foregroundColor(.white.opacity(0.6))
+                                        .font(.system(size: 10))
+                                        .foregroundColor(.white.opacity(0.5))
                                 }
                                 .buttonStyle(.plain)
                             }
                         }
                         .padding(.horizontal, 8)
-                        .padding(.vertical, 5)
+                        .padding(.vertical, 4.5)
                         .background(
-                            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                .fill(Color.black.opacity(0.25))
+                            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                .fill(Color.white.opacity(0.06))
                                 .overlay(
-                                    RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                        .stroke(Color.white.opacity(0.12), lineWidth: 0.8)
+                                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                        .stroke(Color.white.opacity(0.08), lineWidth: 0.5)
                                 )
                         )
                     }
@@ -246,14 +171,14 @@ public struct DockOverlayView: View {
                     Button(action: selectCustomAppFromFinder) {
                         Image(systemName: "plus")
                             .font(.system(size: 11, weight: .semibold))
-                            .foregroundColor(.white.opacity(0.85))
-                            .frame(width: 24, height: 24)
+                            .foregroundColor(.white.opacity(0.8))
+                            .frame(width: 22, height: 22)
                             .background(
-                                RoundedRectangle(cornerRadius: 7, style: .continuous)
-                                    .fill(Color.white.opacity(0.1))
+                                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                    .fill(Color.white.opacity(0.06))
                                     .overlay(
-                                        RoundedRectangle(cornerRadius: 7, style: .continuous)
-                                            .stroke(Color.white.opacity(0.15), lineWidth: 0.5)
+                                        RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                            .stroke(Color.white.opacity(0.08), lineWidth: 0.5)
                                     )
                             )
                     }
@@ -270,40 +195,40 @@ public struct DockOverlayView: View {
                         }
                     }) {
                         Image(systemName: uiState.isEditMode ? "checkmark" : "arrow.up.and.down.and.arrow.left.and.right")
-                            .font(.system(size: 11, weight: .medium))
-                            .foregroundColor(uiState.isEditMode ? .cyan : .white.opacity(0.85))
-                            .frame(width: 24, height: 24)
+                            .font(.system(size: 10, weight: .medium))
+                            .foregroundColor(uiState.isEditMode ? .cyan : .white.opacity(0.8))
+                            .frame(width: 22, height: 22)
                             .background(
-                                RoundedRectangle(cornerRadius: 7, style: .continuous)
-                                    .fill(uiState.isEditMode ? Color.cyan.opacity(0.25) : Color.white.opacity(0.1))
+                                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                    .fill(uiState.isEditMode ? Color.cyan.opacity(0.2) : Color.white.opacity(0.06))
                                     .overlay(
-                                        RoundedRectangle(cornerRadius: 7, style: .continuous)
-                                            .stroke(uiState.isEditMode ? Color.cyan.opacity(0.4) : Color.white.opacity(0.15), lineWidth: 0.5)
+                                        RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                            .stroke(uiState.isEditMode ? Color.cyan.opacity(0.35) : Color.white.opacity(0.08), lineWidth: 0.5)
                                     )
                             )
                     }
                     .buttonStyle(.plain)
-                    .help(uiState.isEditMode ? "Ավարտել կարգավորումը" : "Կարգավորման ռեժիմ (ջնջել կամ drag-drop անել)")
+                    .help(uiState.isEditMode ? "Ավարտել կարգավորումը" : "Կարգավորման ռեժիմ")
 
                     // Settings Button
                     Button(action: onOpenSettings) {
                         Image(systemName: "gearshape.fill")
-                            .font(.system(size: 11))
-                            .foregroundColor(.white.opacity(0.85))
-                            .frame(width: 24, height: 24)
+                            .font(.system(size: 10))
+                            .foregroundColor(.white.opacity(0.8))
+                            .frame(width: 22, height: 22)
                             .background(
-                                RoundedRectangle(cornerRadius: 7, style: .continuous)
-                                    .fill(Color.white.opacity(0.1))
+                                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                    .fill(Color.white.opacity(0.06))
                                     .overlay(
-                                        RoundedRectangle(cornerRadius: 7, style: .continuous)
-                                            .stroke(Color.white.opacity(0.15), lineWidth: 0.5)
+                                        RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                            .stroke(Color.white.opacity(0.08), lineWidth: 0.5)
                                     )
                             )
                     }
                     .buttonStyle(.plain)
-                    .help("Բացել կարգավորումները")
+                    .help("Կարգավորումներ")
                 }
-                .padding(.top, 10)
+                .padding(.top, 9)
                 .padding(.horizontal, 14)
 
                 // Search Results Dropdown Overlay (if user is searching)
@@ -353,7 +278,7 @@ public struct DockOverlayView: View {
                                                 Image(nsImage: app.icon)
                                                     .resizable()
                                                     .aspectRatio(contentMode: .fit)
-                                                    .frame(width: 26, height: 26)
+                                                    .frame(width: 24, height: 24)
 
                                                 VStack(alignment: .leading, spacing: 1) {
                                                     Text(app.name)
@@ -368,14 +293,14 @@ public struct DockOverlayView: View {
                                                 Spacer()
 
                                                 Image(systemName: "plus.circle.fill")
-                                                    .font(.system(size: 14))
+                                                    .font(.system(size: 13))
                                                     .foregroundColor(.cyan)
                                             }
-                                            .padding(.horizontal, 10)
-                                            .padding(.vertical, 6)
+                                            .padding(.horizontal, 9)
+                                            .padding(.vertical, 5)
                                             .background(
-                                                RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                                    .fill(Color.white.opacity(0.08))
+                                                RoundedRectangle(cornerRadius: 7, style: .continuous)
+                                                    .fill(Color.white.opacity(0.06))
                                             )
                                         }
                                         .buttonStyle(.plain)
@@ -383,16 +308,16 @@ public struct DockOverlayView: View {
                                 }
                                 .padding(.vertical, 2)
                             }
-                            .frame(maxHeight: 160)
+                            .frame(maxHeight: 150)
                         }
                     }
-                    .padding(10)
+                    .padding(8)
                     .background(
-                        RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .fill(Color.black.opacity(0.45))
+                        RoundedRectangle(cornerRadius: 10, style: .continuous)
+                            .fill(Color.black.opacity(0.5))
                             .overlay(
-                                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                    .stroke(Color.white.opacity(0.12), lineWidth: 0.8)
+                                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                    .stroke(Color.white.opacity(0.1), lineWidth: 0.6)
                             )
                     )
                     .padding(.horizontal, 14)
@@ -403,29 +328,29 @@ public struct DockOverlayView: View {
                     Text(message)
                         .font(.system(size: 11, weight: .semibold))
                         .foregroundColor(.cyan)
-                        .padding(.vertical, 2)
+                        .padding(.vertical, 1)
                         .transition(.opacity.combined(with: .scale))
                 }
 
                 Divider()
-                    .background(Color.white.opacity(0.12))
+                    .background(Color.white.opacity(0.07))
                     .padding(.horizontal, 12)
 
                 // The Applications Grid
                 if displayedItems.isEmpty {
                     VStack(spacing: 8) {
                         Image(systemName: uiState.filterRunningOnly ? "app.dashed" : "tray.and.arrow.down")
-                            .font(.system(size: 26))
-                            .foregroundColor(.white.opacity(0.4))
+                            .font(.system(size: 24))
+                            .foregroundColor(.white.opacity(0.35))
                         Text(uiState.filterRunningOnly ? "Այս պահին աշխատող կցված հավելվածներ չկան:" : "Դոկը դատարկ է: Քաշեք և գցեք (Drag & Drop) հավելված Finder-ից կամ որոնեք վերևում:")
-                            .font(.system(size: 12))
-                            .foregroundColor(.white.opacity(0.6))
+                            .font(.system(size: 11))
+                            .foregroundColor(.white.opacity(0.55))
                             .multilineTextAlignment(.center)
                             .padding(.horizontal, 20)
                     }
-                    .frame(height: 110)
+                    .frame(height: 100)
                     .frame(maxWidth: .infinity)
-                    .onDrop(of: [.fileURL], delegate: DockGridDropDelegate(config: config, uiState: uiState))
+                    .onDrop(of: [.plainText, .text, .fileURL], delegate: DockGridDropDelegate(config: config, uiState: uiState))
                 } else {
                     ScrollView(.vertical, showsIndicators: false) {
                         LazyVGrid(columns: columns, spacing: 12) {
@@ -447,54 +372,52 @@ public struct DockOverlayView: View {
                                     NSHapticFeedbackManager.defaultPerformer.perform(.generic, performanceTime: .now)
                                     return NSItemProvider(object: item.id.uuidString as NSString)
                                 }
-                                .onDrop(of: [.text, .fileURL], delegate: DockItemDropDelegate(targetItem: item, config: config, uiState: uiState))
+                                .onDrop(of: [.plainText, .text, .fileURL], delegate: DockItemDropDelegate(targetItem: item, config: config, uiState: uiState))
                             }
                         }
                         .padding(.horizontal, 16)
-                        .padding(.vertical, 8)
+                        .padding(.vertical, 6)
                     }
                     .frame(maxHeight: 400)
-                    .onDrop(of: [.fileURL], delegate: DockGridDropDelegate(config: config, uiState: uiState))
+                    .onDrop(of: [.plainText, .text, .fileURL], delegate: DockGridDropDelegate(config: config, uiState: uiState))
                 }
 
-                // Bottom bar info, drag-drop hint & quick adjustment
+                // Minimalist Footer
                 HStack {
                     HStack(spacing: 4) {
                         Text("\(displayedItems.count) հավելված")
-                            .font(.system(size: 10, weight: .semibold))
-                            .foregroundColor(.white.opacity(0.6))
-
-                        Text("•")
-                            .foregroundColor(.white.opacity(0.3))
-
-                        Text("Քաշեք մկնիկով տեղափոխելու համար")
-                            .font(.system(size: 9))
-                            .foregroundColor(.white.opacity(0.4))
+                            .font(.system(size: 10, weight: .medium))
+                            .foregroundColor(.white.opacity(0.45))
                     }
 
                     Spacer()
 
                     // Quick Row items adjustment buttons
-                    HStack(spacing: 4) {
-                        Text("Տողի չափ՝")
-                            .font(.system(size: 10))
-                            .foregroundColor(.white.opacity(0.4))
+                    HStack(spacing: 5) {
+                        Text("Տողում՝")
+                            .font(.system(size: 9.5))
+                            .foregroundColor(.white.opacity(0.35))
 
                         Button(action: {
                             if config.maxAppsPerRow > 3 {
                                 config.maxAppsPerRow -= 1
                             }
                         }) {
-                            Image(systemName: "minus.square.fill")
-                                .font(.system(size: 12))
+                            Image(systemName: "minus")
+                                .font(.system(size: 8.5, weight: .bold))
                                 .foregroundColor(.white.opacity(0.6))
+                                .frame(width: 16, height: 16)
+                                .background(
+                                    Circle()
+                                        .fill(Color.white.opacity(0.06))
+                                )
                         }
                         .buttonStyle(.plain)
                         .disabled(config.maxAppsPerRow <= 3)
 
                         Text("\(config.maxAppsPerRow)")
-                            .font(.system(size: 10, weight: .bold))
-                            .foregroundColor(.white.opacity(0.8))
+                            .font(.system(size: 10, weight: .semibold, design: .monospaced))
+                            .foregroundColor(.white.opacity(0.75))
                             .frame(width: 14)
 
                         Button(action: {
@@ -502,16 +425,21 @@ public struct DockOverlayView: View {
                                 config.maxAppsPerRow += 1
                             }
                         }) {
-                            Image(systemName: "plus.square.fill")
-                                .font(.system(size: 12))
+                            Image(systemName: "plus")
+                                .font(.system(size: 8.5, weight: .bold))
                                 .foregroundColor(.white.opacity(0.6))
+                                .frame(width: 16, height: 16)
+                                .background(
+                                    Circle()
+                                        .fill(Color.white.opacity(0.06))
+                                )
                         }
                         .buttonStyle(.plain)
                         .disabled(config.maxAppsPerRow >= 16)
                     }
                 }
-                .padding(.horizontal, 18)
-                .padding(.bottom, 10)
+                .padding(.horizontal, 16)
+                .padding(.bottom, 8)
             }
         }
         .contentShape(Rectangle())
@@ -527,7 +455,6 @@ public struct DockOverlayView: View {
 
     private func handleIconTap(for item: DockItem) {
         if uiState.isEditMode {
-            // In edit mode, clicking cancels or does nothing
             return
         }
         if DockUIState.shared.itemMarkedForDeletion != nil {
@@ -564,6 +491,9 @@ public struct DockOverlayView: View {
     }
 
     private func handleIconHover(for item: DockItem, hovering: Bool) {
+        if !hovering && NSEvent.pressedMouseButtons == 0 && uiState.draggingItemId != nil {
+            uiState.draggingItemId = nil
+        }
         withAnimation(.easeOut(duration: 0.15)) {
             DockUIState.shared.hoveredItemId = hovering ? item.id : nil
         }
@@ -611,14 +541,35 @@ struct DockItemDropDelegate: DropDelegate {
     let uiState: DockUIState
 
     func validateDrop(info: DropInfo) -> Bool {
-        return info.hasItemsConforming(to: [.text, .fileURL])
+        return info.hasItemsConforming(to: [.plainText, .text, .fileURL]) || uiState.draggingItemId != nil
     }
 
     func dropEntered(info: DropInfo) {
-        guard let draggingId = uiState.draggingItemId, draggingId != targetItem.id else { return }
-        withAnimation(.spring(response: 0.28, dampingFraction: 0.75)) {
-            config.moveItem(from: draggingId, to: targetItem.id)
-            NSHapticFeedbackManager.defaultPerformer.perform(.generic, performanceTime: .now)
+        if let draggingId = uiState.draggingItemId {
+            if draggingId != targetItem.id {
+                withAnimation(.spring(response: 0.28, dampingFraction: 0.75)) {
+                    config.moveItem(from: draggingId, to: targetItem.id)
+                    NSHapticFeedbackManager.defaultPerformer.perform(.generic, performanceTime: .now)
+                }
+            }
+            return
+        }
+
+        // If draggingItemId wasn't cached, retrieve from NSItemProvider
+        let providers = info.itemProviders(for: [.plainText, .text])
+        if let provider = providers.first {
+            _ = provider.loadObject(ofClass: NSString.self) { string, _ in
+                guard let uuidString = string as? String, let uuid = UUID(uuidString: uuidString) else { return }
+                Task { @MainActor in
+                    uiState.draggingItemId = uuid
+                    if uuid != targetItem.id {
+                        withAnimation(.spring(response: 0.28, dampingFraction: 0.75)) {
+                            config.moveItem(from: uuid, to: targetItem.id)
+                            NSHapticFeedbackManager.defaultPerformer.perform(.generic, performanceTime: .now)
+                        }
+                    }
+                }
+            }
         }
     }
 
@@ -658,14 +609,16 @@ struct DockGridDropDelegate: DropDelegate {
     let uiState: DockUIState
 
     func validateDrop(info: DropInfo) -> Bool {
-        return info.hasItemsConforming(to: [.fileURL])
+        return info.hasItemsConforming(to: [.plainText, .text, .fileURL]) || uiState.draggingItemId != nil
     }
 
     func dropUpdated(info: DropInfo) -> DropProposal? {
-        return DropProposal(operation: .copy)
+        return DropProposal(operation: uiState.draggingItemId != nil ? .move : .copy)
     }
 
     func performDrop(info: DropInfo) -> Bool {
+        uiState.draggingItemId = nil
+
         let providers = info.itemProviders(for: [.fileURL])
         for provider in providers {
             _ = provider.loadObject(ofClass: URL.self) { url, _ in
@@ -698,79 +651,77 @@ struct DockIconView: View {
     let onHover: (Bool) -> Void
 
     var body: some View {
-        Button(action: {
+        VStack(spacing: 3) {
+            ZStack(alignment: .topTrailing) {
+                ZStack(alignment: .bottom) {
+                    Image(nsImage: item.icon)
+                        .resizable()
+                        .interpolation(.high)
+                        .aspectRatio(contentMode: .fit)
+                        .frame(width: iconSize, height: iconSize)
+                        .scaleEffect(isHovered ? 1.05 : 1.0)
+                        .shadow(
+                            color: isHovered ? Color.cyan.opacity(0.18) : Color.black.opacity(0.20),
+                            radius: isHovered ? 4 : 2,
+                            x: 0,
+                            y: isHovered ? 2 : 1
+                        )
+
+                    // Running indicator dot
+                    if showRunningDot && item.isRunning {
+                        Circle()
+                            .fill(Color.cyan)
+                            .frame(width: 4, height: 4)
+                            .shadow(color: .cyan.opacity(0.8), radius: 1.5)
+                            .offset(y: 5.5)
+                    }
+                }
+                .frame(width: iconSize, height: iconSize)
+
+                // Delete mark badge (ջնջելու նշան) shown on right-click or in edit mode
+                if isMarkedForDeletion {
+                    Button(action: onDelete) {
+                        ZStack {
+                            Circle()
+                                .fill(Color.red)
+                                .frame(width: 17, height: 17)
+                                .shadow(color: Color.black.opacity(0.4), radius: 2, x: 0, y: 1)
+
+                            Image(systemName: "xmark")
+                                .font(.system(size: 8.5, weight: .bold))
+                                .foregroundColor(.white)
+                        }
+                    }
+                    .buttonStyle(.plain)
+                    .offset(x: 5, y: -5)
+                    .transition(.scale.combined(with: .opacity))
+                }
+            }
+            .frame(width: iconSize, height: iconSize)
+
+            // App Name Label (Minimalist Dock Tooltip style)
+            Text(item.name)
+                .font(.system(size: 10, weight: .medium))
+                .foregroundColor(isHovered ? .white : .white.opacity(0.70))
+                .lineLimit(1)
+                .truncationMode(.tail)
+                .frame(width: iconSize + 18, height: 14)
+                .background(
+                    isHovered ?
+                    Capsule().fill(Color.black.opacity(0.45)) :
+                    Capsule().fill(Color.clear)
+                )
+        }
+        .frame(width: iconSize + 22, height: iconSize + 24)
+        .contentShape(Rectangle())
+        .opacity(isDragging ? 0.35 : 1.0)
+        .onTapGesture {
             if isMarkedForDeletion {
                 onRightClick()
             } else {
                 onTap()
             }
-        }) {
-            VStack(spacing: 3) {
-                ZStack(alignment: .topTrailing) {
-                    ZStack(alignment: .bottom) {
-                        Image(nsImage: item.icon)
-                            .resizable()
-                            .interpolation(.high)
-                            .aspectRatio(contentMode: .fit)
-                            .frame(width: iconSize, height: iconSize)
-                            .scaleEffect(isHovered ? 1.05 : 1.0)
-                            .shadow(
-                                color: isHovered ? Color.cyan.opacity(0.18) : Color.black.opacity(0.25),
-                                radius: isHovered ? 4 : 2,
-                                x: 0,
-                                y: isHovered ? 2 : 1
-                            )
-
-                        // Running indicator dot
-                        if showRunningDot && item.isRunning {
-                            Circle()
-                                .fill(Color.cyan)
-                                .frame(width: 4.5, height: 4.5)
-                                .shadow(color: .cyan.opacity(0.8), radius: 1.5)
-                                .offset(y: 6.5)
-                        }
-                    }
-                    .frame(width: iconSize, height: iconSize)
-
-                    // Delete mark badge (ջնջելու նշան) shown on right-click or in edit mode
-                    if isMarkedForDeletion {
-                        Button(action: onDelete) {
-                            ZStack {
-                                Circle()
-                                    .fill(Color.red)
-                                    .frame(width: 17, height: 17)
-                                    .shadow(color: Color.black.opacity(0.4), radius: 2, x: 0, y: 1)
-
-                                Image(systemName: "xmark")
-                                    .font(.system(size: 8.5, weight: .bold))
-                                    .foregroundColor(.white)
-                            }
-                        }
-                        .buttonStyle(.plain)
-                        .offset(x: 5, y: -5)
-                        .transition(.scale.combined(with: .opacity))
-                    }
-                }
-                .frame(width: iconSize, height: iconSize)
-
-                // App Name Label (Dock Tooltip style) - fixed frame and font to prevent jitter
-                Text(item.name)
-                    .font(.system(size: 10, weight: .medium))
-                    .foregroundColor(isHovered ? .white : .white.opacity(0.75))
-                    .lineLimit(1)
-                    .truncationMode(.tail)
-                    .frame(width: iconSize + 18, height: 14)
-                    .background(
-                        isHovered ?
-                        Capsule().fill(Color.black.opacity(0.65)) :
-                        Capsule().fill(Color.clear)
-                    )
-            }
-            .frame(width: iconSize + 22, height: iconSize + 24)
-            .contentShape(Rectangle())
-            .opacity(isDragging ? 0.35 : 1.0)
         }
-        .buttonStyle(.plain)
         .background(
             RightClickDetector(onRightClick: onRightClick)
         )

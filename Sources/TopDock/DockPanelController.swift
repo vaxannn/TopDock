@@ -103,8 +103,7 @@ public final class DockPanelController: NSObject, NSWindowDelegate {
         p.backgroundColor = .clear
         p.hasShadow = true
         p.level = .statusBar
-        p.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .ignoresCycle]
-        p.isMovableByWindowBackground = true
+        p.isMovableByWindowBackground = false
         p.delegate = self
 
         let overlayView = DockOverlayView(
