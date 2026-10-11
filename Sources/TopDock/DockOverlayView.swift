@@ -77,8 +77,8 @@ public struct DockOverlayView: View {
                     lineWidth: 0.75
                 )
 
-            VStack(spacing: 10) {
-                // Top Control & Search Bar (Minimalist, Clock & Battery removed)
+            VStack(spacing: 8) {
+                // Top Control & Search Bar
                 HStack(spacing: 8) {
                     // Logo / Title
                     HStack(spacing: 5) {
@@ -97,35 +97,37 @@ public struct DockOverlayView: View {
                     }
                     .padding(.leading, 2)
 
-                    // Running Filter Toggle Pill
-                    Button(action: {
-                        withAnimation(.easeInOut(duration: 0.18)) {
-                            uiState.filterRunningOnly.toggle()
+                    // Running Filter Toggle Pill (shown only when not searching)
+                    if searchManager.searchQuery.isEmpty {
+                        Button(action: {
+                            withAnimation(.easeInOut(duration: 0.18)) {
+                                uiState.filterRunningOnly.toggle()
+                            }
+                        }) {
+                            HStack(spacing: 4) {
+                                Circle()
+                                    .fill(runningCount > 0 ? Color.cyan : Color.white.opacity(0.3))
+                                    .frame(width: 4.5, height: 4.5)
+                                Text(uiState.filterRunningOnly ? "Ակտիվ (\(runningCount))" : "Բոլորը (\(config.items.count))")
+                                    .font(.system(size: 10, weight: .medium))
+                            }
+                            .padding(.horizontal, 7)
+                            .padding(.vertical, 4)
+                            .background(
+                                Capsule()
+                                    .fill(uiState.filterRunningOnly ? Color.cyan.opacity(0.20) : Color.white.opacity(0.05))
+                                    .overlay(Capsule().stroke(uiState.filterRunningOnly ? Color.cyan.opacity(0.35) : Color.white.opacity(0.08), lineWidth: 0.5))
+                            )
+                            .foregroundColor(.white.opacity(0.85))
                         }
-                    }) {
-                        HStack(spacing: 4) {
-                            Circle()
-                                .fill(runningCount > 0 ? Color.cyan : Color.white.opacity(0.3))
-                                .frame(width: 4.5, height: 4.5)
-                            Text(uiState.filterRunningOnly ? "Ակտիվ (\(runningCount))" : "Բոլորը (\(config.items.count))")
-                                .font(.system(size: 10, weight: .medium))
-                        }
-                        .padding(.horizontal, 7)
-                        .padding(.vertical, 4)
-                        .background(
-                            Capsule()
-                                .fill(uiState.filterRunningOnly ? Color.cyan.opacity(0.20) : Color.white.opacity(0.05))
-                                .overlay(Capsule().stroke(uiState.filterRunningOnly ? Color.cyan.opacity(0.35) : Color.white.opacity(0.08), lineWidth: 0.5))
-                        )
-                        .foregroundColor(.white.opacity(0.85))
+                        .buttonStyle(.plain)
+                        .help("Զտել ըստ աշխատող հավելվածների")
                     }
-                    .buttonStyle(.plain)
-                    .help("Զտել ըստ աշխատող հավելվածների")
 
                     // Quick App Search Input
                     ZStack(alignment: .leading) {
                         if searchManager.searchQuery.isEmpty {
-                            Text("Որոնել...")
+                            Text("Որոնել հավելված...")
                                 .font(.system(size: 11))
                                 .foregroundColor(.white.opacity(0.40))
                                 .padding(.leading, 24)
@@ -135,7 +137,7 @@ public struct DockOverlayView: View {
                         HStack(spacing: 5) {
                             Image(systemName: "magnifyingglass")
                                 .font(.system(size: 10, weight: .medium))
-                                .foregroundColor(.white.opacity(0.50))
+                                .foregroundColor(searchManager.searchQuery.isEmpty ? .white.opacity(0.50) : .cyan)
 
                             TextField("", text: $searchManager.searchQuery)
                                 .textFieldStyle(.plain)
@@ -143,14 +145,18 @@ public struct DockOverlayView: View {
                                 .foregroundColor(.white)
                                 .frame(maxWidth: .infinity)
                                 .onSubmit {
-                                    addFirstSearchResult()
+                                    launchFirstSearchResult()
                                 }
 
                             if !searchManager.searchQuery.isEmpty {
-                                Button(action: { searchManager.searchQuery = "" }) {
+                                Button(action: {
+                                    withAnimation(.easeOut(duration: 0.15)) {
+                                        searchManager.searchQuery = ""
+                                    }
+                                }) {
                                     Image(systemName: "xmark.circle.fill")
-                                        .font(.system(size: 10))
-                                        .foregroundColor(.white.opacity(0.5))
+                                        .font(.system(size: 11))
+                                        .foregroundColor(.white.opacity(0.55))
                                 }
                                 .buttonStyle(.plain)
                             }
@@ -159,10 +165,10 @@ public struct DockOverlayView: View {
                         .padding(.vertical, 4.5)
                         .background(
                             RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                .fill(Color.white.opacity(0.06))
+                                .fill(searchManager.searchQuery.isEmpty ? Color.white.opacity(0.06) : Color.white.opacity(0.10))
                                 .overlay(
                                     RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                        .stroke(Color.white.opacity(0.08), lineWidth: 0.5)
+                                        .stroke(searchManager.searchQuery.isEmpty ? Color.white.opacity(0.08) : Color.cyan.opacity(0.4), lineWidth: 0.5)
                                 )
                         )
                     }
@@ -231,102 +237,10 @@ public struct DockOverlayView: View {
                 .padding(.top, 9)
                 .padding(.horizontal, 14)
 
-                // Search Results Dropdown Overlay (if user is searching)
-                if !searchManager.searchQuery.isEmpty {
-                    VStack(alignment: .leading, spacing: 6) {
-                        HStack {
-                            Text("Գտնված հավելվածներ (սեղմեք դոկում ավելացնելու համար)")
-                                .font(.system(size: 10, weight: .semibold))
-                                .foregroundColor(.cyan.opacity(0.9))
-                            Spacer()
-                            Text("\(searchManager.searchResults.count) արդյունք")
-                                .font(.system(size: 10))
-                                .foregroundColor(.white.opacity(0.5))
-                        }
-                        .padding(.horizontal, 4)
-
-                        if searchManager.searchResults.isEmpty {
-                            HStack {
-                                Spacer()
-                                Text("Հավելված չի գտնվել")
-                                    .font(.system(size: 11))
-                                    .foregroundColor(.white.opacity(0.4))
-                                    .padding(.vertical, 8)
-                                Spacer()
-                            }
-                        } else {
-                            ScrollView(.vertical, showsIndicators: true) {
-                                LazyVStack(spacing: 4) {
-                                    ForEach(searchManager.searchResults.prefix(10)) { app in
-                                        Button(action: {
-                                            let item = DockItem(
-                                                name: app.name,
-                                                bundleIdentifier: app.bundleIdentifier,
-                                                path: app.path
-                                            )
-                                            config.addItem(item)
-                                            NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now)
-                                            withAnimation(.spring(response: 0.3)) {
-                                                uiState.statusMessage = "✅ «\(app.name)»-ը ավելացվեց դոկում"
-                                                searchManager.searchQuery = ""
-                                            }
-                                            DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) {
-                                                withAnimation { uiState.statusMessage = nil }
-                                            }
-                                        }) {
-                                            HStack(spacing: 10) {
-                                                Image(nsImage: app.icon)
-                                                    .resizable()
-                                                    .aspectRatio(contentMode: .fit)
-                                                    .frame(width: 24, height: 24)
-
-                                                VStack(alignment: .leading, spacing: 1) {
-                                                    Text(app.name)
-                                                        .font(.system(size: 12, weight: .medium))
-                                                        .foregroundColor(.white)
-                                                    Text(app.path)
-                                                        .font(.system(size: 9))
-                                                        .foregroundColor(.white.opacity(0.45))
-                                                        .lineLimit(1)
-                                                }
-
-                                                Spacer()
-
-                                                Image(systemName: "plus.circle.fill")
-                                                    .font(.system(size: 13))
-                                                    .foregroundColor(.cyan)
-                                            }
-                                            .padding(.horizontal, 9)
-                                            .padding(.vertical, 5)
-                                            .background(
-                                                RoundedRectangle(cornerRadius: 7, style: .continuous)
-                                                    .fill(Color.white.opacity(0.06))
-                                            )
-                                        }
-                                        .buttonStyle(.plain)
-                                    }
-                                }
-                                .padding(.vertical, 2)
-                            }
-                            .frame(maxHeight: 150)
-                        }
-                    }
-                    .padding(8)
-                    .background(
-                        RoundedRectangle(cornerRadius: 10, style: .continuous)
-                            .fill(Color.black.opacity(0.5))
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                    .stroke(Color.white.opacity(0.1), lineWidth: 0.6)
-                            )
-                    )
-                    .padding(.horizontal, 14)
-                }
-
                 // Temporary Toast Message
                 if let message = uiState.statusMessage {
                     Text(message)
-                        .font(.system(size: 11, weight: .semibold))
+                        .font(.system(size: 10.5, weight: .semibold))
                         .foregroundColor(.cyan)
                         .padding(.vertical, 1)
                         .transition(.opacity.combined(with: .scale))
@@ -336,106 +250,132 @@ public struct DockOverlayView: View {
                     .background(Color.white.opacity(0.07))
                     .padding(.horizontal, 12)
 
-                // The Applications Grid
-                if displayedItems.isEmpty {
-                    VStack(spacing: 8) {
-                        Image(systemName: uiState.filterRunningOnly ? "app.dashed" : "tray.and.arrow.down")
-                            .font(.system(size: 24))
-                            .foregroundColor(.white.opacity(0.35))
-                        Text(uiState.filterRunningOnly ? "Այս պահին աշխատող կցված հավելվածներ չկան:" : "Դոկը դատարկ է: Քաշեք և գցեք (Drag & Drop) հավելված Finder-ից կամ որոնեք վերևում:")
-                            .font(.system(size: 11))
-                            .foregroundColor(.white.opacity(0.55))
-                            .multilineTextAlignment(.center)
-                            .padding(.horizontal, 20)
-                    }
-                    .frame(height: 100)
-                    .frame(maxWidth: .infinity)
-                    .onDrop(of: [.plainText, .text, .fileURL], delegate: DockGridDropDelegate(config: config, uiState: uiState))
-                } else {
-                    ScrollView(.vertical, showsIndicators: false) {
-                        LazyVGrid(columns: columns, spacing: 12) {
-                            ForEach(displayedItems) { item in
-                                DockIconView(
-                                    item: item,
-                                    iconSize: config.iconSize,
-                                    showRunningDot: config.showRunningDots,
-                                    isHovered: uiState.hoveredItemId == item.id,
-                                    isMarkedForDeletion: uiState.isEditMode || uiState.itemMarkedForDeletion == item.id,
-                                    isDragging: uiState.draggingItemId == item.id,
-                                    onTap: { handleIconTap(for: item) },
-                                    onRightClick: { handleIconRightClick(for: item) },
-                                    onDelete: { handleIconDelete(for: item) },
-                                    onHover: { hovering in handleIconHover(for: item, hovering: hovering) }
-                                )
-                                .onDrag {
-                                    uiState.draggingItemId = item.id
-                                    NSHapticFeedbackManager.defaultPerformer.perform(.generic, performanceTime: .now)
-                                    return NSItemProvider(object: item.id.uuidString as NSString)
-                                }
-                                .onDrop(of: [.plainText, .text, .fileURL], delegate: DockItemDropDelegate(targetItem: item, config: config, uiState: uiState))
-                            }
+                // Content Area: Cleanly switches between Search Results and Dock Grid
+                if !searchManager.searchQuery.isEmpty {
+                    // Search Mode
+                    SearchResultsListView(
+                        query: searchManager.searchQuery,
+                        results: searchManager.searchResults,
+                        config: config,
+                        uiState: uiState,
+                        onLaunch: { path, bundleId in
+                            launchApp(path: path, bundleIdentifier: bundleId)
                         }
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 6)
+                    )
+                } else {
+                    // Normal Dock Grid Mode
+                    if displayedItems.isEmpty {
+                        VStack(spacing: 8) {
+                            Image(systemName: uiState.filterRunningOnly ? "app.dashed" : "tray.and.arrow.down")
+                                .font(.system(size: 24))
+                                .foregroundColor(.white.opacity(0.35))
+                            Text(uiState.filterRunningOnly ? "Այս պահին աշխատող կցված հավելվածներ չկան:" : "Դոկը դատարկ է: Քաշեք և գցեք (Drag & Drop) հավելված Finder-ից կամ որոնեք վերևում:")
+                                .font(.system(size: 11))
+                                .foregroundColor(.white.opacity(0.55))
+                                .multilineTextAlignment(.center)
+                                .padding(.horizontal, 20)
+                        }
+                        .frame(height: 100)
+                        .frame(maxWidth: .infinity)
+                        .onDrop(of: [.plainText, .text, .fileURL], delegate: DockGridDropDelegate(config: config, uiState: uiState))
+                    } else {
+                        ScrollView(.vertical, showsIndicators: false) {
+                            LazyVGrid(columns: columns, spacing: 12) {
+                                ForEach(displayedItems) { item in
+                                    DockIconView(
+                                        item: item,
+                                        iconSize: config.iconSize,
+                                        showRunningDot: config.showRunningDots,
+                                        isHovered: uiState.hoveredItemId == item.id,
+                                        isMarkedForDeletion: uiState.isEditMode || uiState.itemMarkedForDeletion == item.id,
+                                        isDragging: uiState.draggingItemId == item.id,
+                                        onTap: { handleIconTap(for: item) },
+                                        onRightClick: { handleIconRightClick(for: item) },
+                                        onDelete: { handleIconDelete(for: item) },
+                                        onHover: { hovering in handleIconHover(for: item, hovering: hovering) }
+                                    )
+                                    .onDrag {
+                                        uiState.draggingItemId = item.id
+                                        NSHapticFeedbackManager.defaultPerformer.perform(.generic, performanceTime: .now)
+                                        return NSItemProvider(object: item.id.uuidString as NSString)
+                                    }
+                                    .onDrop(of: [.plainText, .text, .fileURL], delegate: DockItemDropDelegate(targetItem: item, config: config, uiState: uiState))
+                                }
+                            }
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 6)
+                        }
+                        .frame(maxHeight: 400)
+                        .onDrop(of: [.plainText, .text, .fileURL], delegate: DockGridDropDelegate(config: config, uiState: uiState))
                     }
-                    .frame(maxHeight: 400)
-                    .onDrop(of: [.plainText, .text, .fileURL], delegate: DockGridDropDelegate(config: config, uiState: uiState))
                 }
 
                 // Minimalist Footer
                 HStack {
-                    HStack(spacing: 4) {
-                        Text("\(displayedItems.count) հավելված")
-                            .font(.system(size: 10, weight: .medium))
+                    if !searchManager.searchQuery.isEmpty {
+                        Text("\(searchManager.searchResults.count) արդյունք «\(searchManager.searchQuery)» համար")
+                            .font(.system(size: 9.5, weight: .medium))
                             .foregroundColor(.white.opacity(0.45))
-                    }
 
-                    Spacer()
+                        Spacer()
 
-                    // Quick Row items adjustment buttons
-                    HStack(spacing: 5) {
-                        Text("Տողում՝")
-                            .font(.system(size: 9.5))
-                            .foregroundColor(.white.opacity(0.35))
-
-                        Button(action: {
-                            if config.maxAppsPerRow > 3 {
-                                config.maxAppsPerRow -= 1
-                            }
-                        }) {
-                            Image(systemName: "minus")
-                                .font(.system(size: 8.5, weight: .bold))
-                                .foregroundColor(.white.opacity(0.6))
-                                .frame(width: 16, height: 16)
-                                .background(
-                                    Circle()
-                                        .fill(Color.white.opacity(0.06))
-                                )
+                        Text("Enter՝ բացելու համար")
+                            .font(.system(size: 9, weight: .medium))
+                            .foregroundColor(.cyan.opacity(0.75))
+                    } else {
+                        HStack(spacing: 4) {
+                            Text("\(displayedItems.count) հավելված")
+                                .font(.system(size: 10, weight: .medium))
+                                .foregroundColor(.white.opacity(0.45))
                         }
-                        .buttonStyle(.plain)
-                        .disabled(config.maxAppsPerRow <= 3)
 
-                        Text("\(config.maxAppsPerRow)")
-                            .font(.system(size: 10, weight: .semibold, design: .monospaced))
-                            .foregroundColor(.white.opacity(0.75))
-                            .frame(width: 14)
+                        Spacer()
 
-                        Button(action: {
-                            if config.maxAppsPerRow < 16 {
-                                config.maxAppsPerRow += 1
+                        // Quick Row items adjustment buttons
+                        HStack(spacing: 5) {
+                            Text("Տողում՝")
+                                .font(.system(size: 9.5))
+                                .foregroundColor(.white.opacity(0.35))
+
+                            Button(action: {
+                                if config.maxAppsPerRow > 3 {
+                                    config.maxAppsPerRow -= 1
+                                }
+                            }) {
+                                Image(systemName: "minus")
+                                    .font(.system(size: 8.5, weight: .bold))
+                                    .foregroundColor(.white.opacity(0.6))
+                                    .frame(width: 16, height: 16)
+                                    .background(
+                                        Circle()
+                                            .fill(Color.white.opacity(0.06))
+                                    )
                             }
-                        }) {
-                            Image(systemName: "plus")
-                                .font(.system(size: 8.5, weight: .bold))
-                                .foregroundColor(.white.opacity(0.6))
-                                .frame(width: 16, height: 16)
-                                .background(
-                                    Circle()
-                                        .fill(Color.white.opacity(0.06))
-                                )
+                            .buttonStyle(.plain)
+                            .disabled(config.maxAppsPerRow <= 3)
+
+                            Text("\(config.maxAppsPerRow)")
+                                .font(.system(size: 10, weight: .semibold, design: .monospaced))
+                                .foregroundColor(.white.opacity(0.75))
+                                .frame(width: 14)
+
+                            Button(action: {
+                                if config.maxAppsPerRow < 16 {
+                                    config.maxAppsPerRow += 1
+                                }
+                            }) {
+                                Image(systemName: "plus")
+                                    .font(.system(size: 8.5, weight: .bold))
+                                    .foregroundColor(.white.opacity(0.6))
+                                    .frame(width: 16, height: 16)
+                                    .background(
+                                        Circle()
+                                            .fill(Color.white.opacity(0.06))
+                                    )
+                            }
+                            .buttonStyle(.plain)
+                            .disabled(config.maxAppsPerRow >= 16)
                         }
-                        .buttonStyle(.plain)
-                        .disabled(config.maxAppsPerRow >= 16)
                     }
                 }
                 .padding(.horizontal, 16)
@@ -499,23 +439,18 @@ public struct DockOverlayView: View {
         }
     }
 
-    private func addFirstSearchResult() {
-        if let first = searchManager.searchResults.first {
-            let item = DockItem(
-                name: first.name,
-                bundleIdentifier: first.bundleIdentifier,
-                path: first.path
-            )
-            config.addItem(item)
-            NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now)
-            withAnimation(.spring(response: 0.3)) {
-                uiState.statusMessage = "✅ «\(first.name)»-ը ավելացվեց դոկում"
-                searchManager.searchQuery = ""
-            }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) {
-                withAnimation { uiState.statusMessage = nil }
-            }
-        }
+    private func launchFirstSearchResult() {
+        guard let first = searchManager.searchResults.first else { return }
+        launchApp(path: first.path, bundleIdentifier: first.bundleIdentifier)
+    }
+
+    private func launchApp(path: String, bundleIdentifier: String) {
+        NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now)
+        let url = URL(fileURLWithPath: path)
+        let openConfig = NSWorkspace.OpenConfiguration()
+        openConfig.activates = true
+        NSWorkspace.shared.openApplication(at: url, configuration: openConfig, completionHandler: nil)
+        onLaunchApp()
     }
 
     private func selectCustomAppFromFinder() {
@@ -531,6 +466,149 @@ public struct DockOverlayView: View {
             }
             NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now)
         }
+    }
+}
+
+// MARK: - Search Results List View
+struct SearchResultsListView: View {
+    let query: String
+    let results: [DiscoveredApp]
+    let config: DockConfig
+    let uiState: DockUIState
+    let onLaunch: (String, String) -> Void
+
+    var body: some View {
+        if results.isEmpty {
+            VStack(spacing: 8) {
+                Image(systemName: "magnifyingglass")
+                    .font(.system(size: 22))
+                    .foregroundColor(.white.opacity(0.3))
+                Text("«\(query)» հավելված չի գտնվել")
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundColor(.white.opacity(0.55))
+            }
+            .frame(maxWidth: .infinity)
+            .frame(height: 120)
+        } else {
+            ScrollView(.vertical, showsIndicators: true) {
+                LazyVStack(spacing: 3) {
+                    ForEach(results.prefix(25)) { app in
+                        let isPinned = config.items.contains {
+                            $0.path == app.path || (!app.bundleIdentifier.isEmpty && $0.bundleIdentifier == app.bundleIdentifier)
+                        }
+                        SearchResultRowView(
+                            app: app,
+                            isPinned: isPinned,
+                            isHovered: uiState.hoveredSearchPath == app.path,
+                            onLaunch: {
+                                onLaunch(app.path, app.bundleIdentifier)
+                            },
+                            onTogglePin: {
+                                let item = DockItem(
+                                    name: app.name,
+                                    bundleIdentifier: app.bundleIdentifier,
+                                    path: app.path
+                                )
+                                config.addItem(item)
+                                NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now)
+                                withAnimation(.spring(response: 0.3)) {
+                                    uiState.statusMessage = "✅ «\(app.name)»-ը կցվեց դոկին"
+                                }
+                                DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
+                                    withAnimation { uiState.statusMessage = nil }
+                                }
+                            },
+                            onHover: { hovering in
+                                uiState.hoveredSearchPath = hovering ? app.path : nil
+                            }
+                        )
+                    }
+                }
+                .padding(.horizontal, 14)
+                .padding(.vertical, 4)
+            }
+            .frame(maxHeight: 280)
+        }
+    }
+}
+
+// MARK: - Search Result Single Row View
+struct SearchResultRowView: View {
+    let app: DiscoveredApp
+    let isPinned: Bool
+    let isHovered: Bool
+    let onLaunch: () -> Void
+    let onTogglePin: () -> Void
+    let onHover: (Bool) -> Void
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Image(nsImage: app.icon)
+                .resizable()
+                .interpolation(.high)
+                .aspectRatio(contentMode: .fit)
+                .frame(width: 26, height: 26)
+
+            VStack(alignment: .leading, spacing: 1) {
+                Text(app.name)
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundColor(.white)
+                    .lineLimit(1)
+
+                Text(app.path)
+                    .font(.system(size: 9.5))
+                    .foregroundColor(.white.opacity(0.40))
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+            }
+
+            Spacer()
+
+            if isPinned {
+                HStack(spacing: 3) {
+                    Image(systemName: "checkmark")
+                        .font(.system(size: 8, weight: .bold))
+                    Text("Կցված է")
+                        .font(.system(size: 9.5, weight: .medium))
+                }
+                .foregroundColor(.cyan.opacity(0.85))
+                .padding(.horizontal, 7)
+                .padding(.vertical, 3)
+                .background(
+                    Capsule().fill(Color.cyan.opacity(0.12))
+                )
+            } else {
+                Button(action: onTogglePin) {
+                    HStack(spacing: 3) {
+                        Image(systemName: "plus")
+                            .font(.system(size: 8, weight: .bold))
+                        Text("Կցել")
+                            .font(.system(size: 9.5, weight: .medium))
+                    }
+                    .foregroundColor(.white.opacity(0.85))
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 3)
+                    .background(
+                        Capsule()
+                            .fill(Color.white.opacity(0.08))
+                            .overlay(Capsule().stroke(Color.white.opacity(0.12), lineWidth: 0.5))
+                    )
+                }
+                .buttonStyle(.plain)
+                .help("Կցել TopDock-ին")
+            }
+        }
+        .padding(.horizontal, 9)
+        .padding(.vertical, 5)
+        .background(
+            RoundedRectangle(cornerRadius: 7, style: .continuous)
+                .fill(isHovered ? Color.white.opacity(0.08) : Color.clear)
+        )
+        .contentShape(Rectangle())
+        .onTapGesture {
+            onLaunch()
+        }
+        .onHover(perform: onHover)
     }
 }
 

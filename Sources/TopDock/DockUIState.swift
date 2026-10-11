@@ -6,6 +6,7 @@ public final class DockUIState: ObservableObject {
     public static let shared = DockUIState()
 
     @Published public var hoveredItemId: UUID? = nil
+    @Published public var hoveredSearchPath: String? = nil
     @Published public var itemMarkedForDeletion: UUID? = nil
     @Published public var draggingItemId: UUID? = nil
     @Published public var isEditMode: Bool = false

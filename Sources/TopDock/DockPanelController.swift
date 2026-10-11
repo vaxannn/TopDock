@@ -1,5 +1,6 @@
 import Cocoa
 import SwiftUI
+import Combine
 
 final class DockKeyPanel: NSPanel {
     override var canBecomeKey: Bool {
@@ -18,9 +19,30 @@ public final class DockPanelController: NSObject, NSWindowDelegate {
     private var panel: NSPanel?
     private var globalClickMonitor: Any?
     private let config = DockConfig.shared
+    private var cancellables = Set<AnyCancellable>()
 
     public var isVisible: Bool {
         panel?.isVisible ?? false
+    }
+
+    private override init() {
+        super.init()
+        setupObservers()
+    }
+
+    private func setupObservers() {
+        Publishers.Merge4(
+            config.$items.map { _ in () },
+            config.$maxAppsPerRow.map { _ in () },
+            config.$widthMode.map { _ in () },
+            config.$iconSize.map { _ in () }
+        )
+        .debounce(for: .milliseconds(50), scheduler: RunLoop.main)
+        .sink { [weak self] in
+            guard let self = self, let p = self.panel, p.isVisible else { return }
+            self.updatePanelGeometry(panel: p, statusButton: nil)
+        }
+        .store(in: &cancellables)
     }
 
     public func togglePanel(relativeTo statusButton: NSStatusBarButton? = nil) {
@@ -70,6 +92,7 @@ public final class DockPanelController: NSObject, NSWindowDelegate {
         guard let p = panel, p.isVisible else { return }
 
         DockUIState.shared.itemMarkedForDeletion = nil
+        AppSearchManager.shared.searchQuery = ""
 
         NSAnimationContext.runAnimationGroup({ context in
             context.duration = 0.15
@@ -145,8 +168,9 @@ public final class DockPanelController: NSObject, NSWindowDelegate {
         // Calculate height based on rows of apps
         let itemsCount = max(1, config.items.count)
         let rows = Int(ceil(Double(itemsCount) / Double(max(1, config.maxAppsPerRow))))
-        let rowHeight = config.iconSize + 32
-        let estimatedHeight = min(520, CGFloat(100 + (rows * Int(rowHeight))))
+        let rowHeight = config.iconSize + 28
+        let minHeight: CGFloat = 210
+        let estimatedHeight = min(560, max(minHeight, CGFloat(92 + (rows * Int(rowHeight)))))
 
         // Anchor below menu bar
         let topY = screenFrame.maxY - 6 // Right beneath menu bar
