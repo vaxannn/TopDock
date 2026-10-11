@@ -67,7 +67,85 @@ public struct DockItem: Identifiable, Codable, Equatable {
         }
     }
 
+    /// Detects if an application icon is square with opaque sharp corners (e.g. AndroidHub or non-standard apps)
+    public static func isSquareIcon(_ image: NSImage) -> Bool {
+        guard let rep = NSBitmapImageRep(
+            bitmapDataPlanes: nil,
+            pixelsWide: 16,
+            pixelsHigh: 16,
+            bitsPerSample: 8,
+            samplesPerPixel: 4,
+            hasAlpha: true,
+            isPlanar: false,
+            colorSpaceName: .deviceRGB,
+            bytesPerRow: 0,
+            bitsPerPixel: 0
+        ) else { return false }
+
+        NSGraphicsContext.saveGraphicsState()
+        NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
+        image.draw(in: NSRect(x: 0, y: 0, width: 16, height: 16), from: .zero, operation: .copy, fraction: 1.0)
+        NSGraphicsContext.restoreGraphicsState()
+
+        let corners = [(0, 0), (15, 0), (0, 15), (15, 15)]
+        var opaqueCorners = 0
+        for (x, y) in corners {
+            if let a = rep.colorAt(x: x, y: y)?.alphaComponent, a > 0.25 {
+                opaqueCorners += 1
+            }
+        }
+        return opaqueCorners >= 3
+    }
+
+    /// Masks a raw square icon into the standard macOS squircle shape matching Safari, Mail, and Messages
+    public static func maskToSquircleStandard(_ image: NSImage, targetSize: CGFloat = 512) -> NSImage {
+        let size = NSSize(width: targetSize, height: targetSize)
+        let newImage = NSImage(size: size)
+        newImage.lockFocus()
+
+        // macOS standard icon inset is ~8.6% on each side so the squircle matches standard icons
+        let inset = targetSize * 0.086
+        let rect = NSRect(x: inset, y: inset, width: targetSize - 2 * inset, height: targetSize - 2 * inset)
+        let cornerRadius = rect.width * 0.2238
+
+        // Draw subtle macOS-style drop shadow
+        let shadow = NSShadow()
+        shadow.shadowBlurRadius = targetSize * 0.035
+        shadow.shadowOffset = NSSize(width: 0, height: -targetSize * 0.015)
+        shadow.shadowColor = NSColor.black.withAlphaComponent(0.28)
+
+        NSGraphicsContext.saveGraphicsState()
+        shadow.set()
+        let shadowPath = NSBezierPath(roundedRect: rect, xRadius: cornerRadius, yRadius: cornerRadius)
+        NSColor.black.setFill()
+        shadowPath.fill()
+        NSGraphicsContext.restoreGraphicsState()
+
+        // Clip and draw image inside squircle
+        NSGraphicsContext.saveGraphicsState()
+        let clipPath = NSBezierPath(roundedRect: rect, xRadius: cornerRadius, yRadius: cornerRadius)
+        clipPath.addClip()
+        image.draw(in: rect, from: .zero, operation: .sourceOver, fraction: 1.0)
+
+        // Subtle specular border stroke
+        NSColor.white.withAlphaComponent(0.12).setStroke()
+        clipPath.lineWidth = 1.0
+        clipPath.stroke()
+        NSGraphicsContext.restoreGraphicsState()
+
+        newImage.unlockFocus()
+        return newImage
+    }
+
+    public static func postProcessIfNeeded(_ image: NSImage) -> NSImage {
+        if isSquareIcon(image) {
+            return maskToSquircleStandard(image)
+        }
+        return image
+    }
+
     /// Returns a pristine application icon without any system alias or shortcut arrow decorations.
+    /// If the icon is an unmasked square (like AndroidHub), it masks it into standard macOS squircle shape.
     public static func cleanAppIcon(forPath rawPath: String, bundleIdentifier: String = "") -> NSImage {
         let originalURL = URL(fileURLWithPath: rawPath)
         let resolvedURL = originalURL.resolvingSymlinksInPath()
@@ -80,11 +158,11 @@ public struct DockItem: Identifiable, Codable, Equatable {
                     let ext = (iconFile as NSString).pathExtension.isEmpty ? "icns" : ""
                     if let iconURL = bundle.url(forResource: iconFile, withExtension: ext),
                        let image = NSImage(contentsOf: iconURL) {
-                        return image
+                        return postProcessIfNeeded(image)
                     }
                 }
             }
-            return NSWorkspace.shared.icon(forFile: pathToUse)
+            return postProcessIfNeeded(NSWorkspace.shared.icon(forFile: pathToUse))
         }
 
         if !bundleIdentifier.isEmpty,
@@ -95,13 +173,13 @@ public struct DockItem: Identifiable, Codable, Equatable {
                     let ext = (iconFile as NSString).pathExtension.isEmpty ? "icns" : ""
                     if let iconURL = bundle.url(forResource: iconFile, withExtension: ext),
                        let image = NSImage(contentsOf: iconURL) {
-                        return image
+                        return postProcessIfNeeded(image)
                     }
                 }
             }
-            return NSWorkspace.shared.icon(forFile: resolved.path)
+            return postProcessIfNeeded(NSWorkspace.shared.icon(forFile: resolved.path))
         }
 
-        return NSWorkspace.shared.icon(for: .application)
+        return postProcessIfNeeded(NSWorkspace.shared.icon(for: .application))
     }
 }
