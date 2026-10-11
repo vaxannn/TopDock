@@ -1,0 +1,15 @@
+# Build artifacts
+.build/
+*.app/
+*.o
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Xcode / Swift Package Manager
+xcuserdata/
+*.xcworkspace/
+!*.xcworkspace/contents.xcworkspacedata
+.swiftpm/
