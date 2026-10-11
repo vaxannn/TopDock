@@ -67,6 +67,13 @@ struct PinnedAppsSettingsView: View {
                     .foregroundColor(.secondary)
                 TextField("Փնտրել և ավելացնել հավելված (օրինակ՝ Telegram, Safari, Xcode)...", text: $uiState.newAppSearchText)
                     .textFieldStyle(.roundedBorder)
+                    .onSubmit {
+                        let matches = searchManager.searchApps(matching: uiState.newAppSearchText)
+                        if let first = matches.first {
+                            config.addItem(DockItem(name: first.name, bundleIdentifier: first.bundleIdentifier, path: first.path))
+                            uiState.newAppSearchText = ""
+                        }
+                    }
 
                 if !uiState.newAppSearchText.isEmpty {
                     Button("Մաքրել") {
@@ -81,10 +88,7 @@ struct PinnedAppsSettingsView: View {
 
             // Search Results in Settings
             if !uiState.newAppSearchText.isEmpty {
-                let query = uiState.newAppSearchText.lowercased()
-                let filtered = searchManager.searchResults.filter { app in
-                    app.name.lowercased().contains(query)
-                }
+                let filtered = searchManager.searchApps(matching: uiState.newAppSearchText)
 
                 if !filtered.isEmpty {
                     VStack(alignment: .leading, spacing: 6) {
@@ -94,13 +98,20 @@ struct PinnedAppsSettingsView: View {
 
                         ScrollView {
                             LazyVStack(spacing: 4) {
-                                ForEach(filtered.prefix(6)) { app in
-                                    HStack {
+                                ForEach(filtered.prefix(8)) { app in
+                                    HStack(spacing: 10) {
                                         Image(nsImage: app.icon)
                                             .resizable()
-                                            .frame(width: 22, height: 22)
-                                        Text(app.name)
-                                            .font(.body)
+                                            .aspectRatio(contentMode: .fit)
+                                            .frame(width: 24, height: 24)
+                                        VStack(alignment: .leading, spacing: 1) {
+                                            Text(app.name)
+                                                .font(.body)
+                                            Text(app.path)
+                                                .font(.caption2)
+                                                .foregroundColor(.secondary)
+                                                .lineLimit(1)
+                                        }
                                         Spacer()
                                         Button(action: {
                                             config.addItem(DockItem(name: app.name, bundleIdentifier: app.bundleIdentifier, path: app.path))
@@ -118,11 +129,19 @@ struct PinnedAppsSettingsView: View {
                                 }
                             }
                         }
-                        .frame(maxHeight: 120)
+                        .frame(maxHeight: 140)
                     }
                     .padding(8)
                     .background(Color.primary.opacity(0.03))
                     .cornerRadius(8)
+                } else {
+                    HStack {
+                        Text("«\(uiState.newAppSearchText)» հարցմամբ հավելված չի գտնվել:")
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                        Spacer()
+                    }
+                    .padding(8)
                 }
             }
 

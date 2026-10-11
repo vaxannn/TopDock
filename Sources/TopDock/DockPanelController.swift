@@ -1,6 +1,16 @@
 import Cocoa
 import SwiftUI
 
+final class DockKeyPanel: NSPanel {
+    override var canBecomeKey: Bool {
+        return true
+    }
+
+    override var canBecomeMain: Bool {
+        return true
+    }
+}
+
 @MainActor
 public final class DockPanelController: NSObject, NSWindowDelegate {
     public static let shared = DockPanelController()
@@ -28,6 +38,8 @@ public final class DockPanelController: NSObject, NSWindowDelegate {
 
         p.alphaValue = 0.0
         p.orderFrontRegardless()
+        p.makeKey()
+        NSApp.activate(ignoringOtherApps: true)
 
         NSAnimationContext.runAnimationGroup { context in
             context.duration = 0.2
@@ -57,6 +69,8 @@ public final class DockPanelController: NSObject, NSWindowDelegate {
     public func hidePanel() {
         guard let p = panel, p.isVisible else { return }
 
+        DockUIState.shared.itemMarkedForDeletion = nil
+
         NSAnimationContext.runAnimationGroup({ context in
             context.duration = 0.15
             context.timingFunction = CAMediaTimingFunction(name: .easeIn)
@@ -78,7 +92,7 @@ public final class DockPanelController: NSObject, NSWindowDelegate {
             return existing
         }
 
-        let p = NSPanel(
+        let p = DockKeyPanel(
             contentRect: NSRect(x: 0, y: 0, width: config.customWidth, height: 260),
             styleMask: [.borderless, .nonactivatingPanel],
             backing: .buffered,
@@ -141,11 +155,9 @@ public final class DockPanelController: NSObject, NSWindowDelegate {
 
         if let button = statusButton, let btnWin = button.window {
             let btnScreenRect = btnWin.convertToScreen(button.bounds)
-            // Center around the status button, but clamped within screen
             let idealX = btnScreenRect.midX - (actualWidth / 2)
             originX = min(max(screenFrame.minX + 16, idealX), screenFrame.maxX - actualWidth - 16)
         } else {
-            // Center horizontally on screen
             originX = screenFrame.midX - (actualWidth / 2)
         }
 
@@ -155,6 +167,6 @@ public final class DockPanelController: NSObject, NSWindowDelegate {
     }
 
     public func windowDidResignKey(_ notification: Notification) {
-        // Can optionally auto hide
+        DockUIState.shared.itemMarkedForDeletion = nil
     }
 }

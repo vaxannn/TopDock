@@ -88,6 +88,7 @@ public struct DockOverlayView: View {
                                 .font(.system(size: 11))
                                 .foregroundColor(.white.opacity(0.45))
                                 .padding(.leading, 26)
+                                .allowsHitTesting(false)
                         }
 
                         HStack(spacing: 6) {
@@ -100,6 +101,9 @@ public struct DockOverlayView: View {
                                 .font(.system(size: 12))
                                 .foregroundColor(.white)
                                 .frame(maxWidth: .infinity)
+                                .onSubmit {
+                                    addFirstSearchResult()
+                                }
 
                             if !searchManager.searchQuery.isEmpty {
                                 Button(action: { searchManager.searchQuery = "" }) {
@@ -272,15 +276,11 @@ public struct DockOverlayView: View {
                                     iconSize: config.iconSize,
                                     showRunningDot: config.showRunningDots,
                                     isHovered: uiState.hoveredItemId == item.id,
-                                    onHover: { hovering in
-                                        withAnimation(.spring(response: 0.22, dampingFraction: 0.65)) {
-                                            uiState.hoveredItemId = hovering ? item.id : nil
-                                        }
-                                    },
-                                    onTap: {
-                                        item.launch()
-                                        onLaunchApp()
-                                    }
+                                    isMarkedForDeletion: uiState.itemMarkedForDeletion == item.id,
+                                    onTap: { handleIconTap(for: item) },
+                                    onRightClick: { handleIconRightClick(for: item) },
+                                    onDelete: { handleIconDelete(for: item) },
+                                    onHover: { hovering in handleIconHover(for: item, hovering: hovering) }
                                 )
                             }
                         }
@@ -338,7 +338,71 @@ public struct DockOverlayView: View {
                 .padding(.bottom, 10)
             }
         }
+        .contentShape(Rectangle())
+        .onTapGesture {
+            if uiState.itemMarkedForDeletion != nil {
+                withAnimation {
+                    uiState.itemMarkedForDeletion = nil
+                }
+            }
+        }
         .preferredColorScheme(.dark)
+    }
+
+    private func handleIconTap(for item: DockItem) {
+        if DockUIState.shared.itemMarkedForDeletion != nil {
+            DockUIState.shared.itemMarkedForDeletion = nil
+        } else {
+            item.launch()
+            onLaunchApp()
+        }
+    }
+
+    private func handleIconRightClick(for item: DockItem) {
+        withAnimation(.spring(response: 0.25, dampingFraction: 0.8)) {
+            if DockUIState.shared.itemMarkedForDeletion == item.id {
+                DockUIState.shared.itemMarkedForDeletion = nil
+            } else {
+                DockUIState.shared.itemMarkedForDeletion = item.id
+            }
+        }
+    }
+
+    private func handleIconDelete(for item: DockItem) {
+        withAnimation(.spring(response: 0.25, dampingFraction: 0.8)) {
+            config.removeItem(id: item.id)
+            if DockUIState.shared.itemMarkedForDeletion == item.id {
+                DockUIState.shared.itemMarkedForDeletion = nil
+            }
+            DockUIState.shared.statusMessage = "🗑️ «\(item.name)»-ը հեռացվեց դոկից"
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
+            withAnimation { DockUIState.shared.statusMessage = nil }
+        }
+    }
+
+    private func handleIconHover(for item: DockItem, hovering: Bool) {
+        withAnimation(.easeOut(duration: 0.15)) {
+            DockUIState.shared.hoveredItemId = hovering ? item.id : nil
+        }
+    }
+
+    private func addFirstSearchResult() {
+        if let first = searchManager.searchResults.first {
+            let item = DockItem(
+                name: first.name,
+                bundleIdentifier: first.bundleIdentifier,
+                path: first.path
+            )
+            config.addItem(item)
+            withAnimation(.spring(response: 0.3)) {
+                uiState.statusMessage = "✅ «\(first.name)»-ը ավելացվեց դոկում"
+                searchManager.searchQuery = ""
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) {
+                withAnimation { uiState.statusMessage = nil }
+            }
+        }
     }
 }
 
@@ -348,37 +412,70 @@ struct DockIconView: View {
     let iconSize: CGFloat
     let showRunningDot: Bool
     let isHovered: Bool
-    let onHover: (Bool) -> Void
+    let isMarkedForDeletion: Bool
     let onTap: () -> Void
+    let onRightClick: () -> Void
+    let onDelete: () -> Void
+    let onHover: (Bool) -> Void
 
     var body: some View {
-        Button(action: onTap) {
+        Button(action: {
+            if isMarkedForDeletion {
+                onRightClick()
+            } else {
+                onTap()
+            }
+        }) {
             VStack(spacing: 4) {
-                ZStack(alignment: .bottom) {
-                    Image(nsImage: item.icon)
-                        .resizable()
-                        .interpolation(.high)
-                        .aspectRatio(contentMode: .fit)
-                        .frame(width: iconSize, height: iconSize)
-                        .scaleEffect(isHovered ? 1.15 : 1.0)
-                        .shadow(color: isHovered ? Color.cyan.opacity(0.4) : Color.black.opacity(0.35),
-                                radius: isHovered ? 8 : 4,
+                ZStack(alignment: .topTrailing) {
+                    ZStack(alignment: .bottom) {
+                        Image(nsImage: item.icon)
+                            .resizable()
+                            .interpolation(.high)
+                            .aspectRatio(contentMode: .fit)
+                            .frame(width: iconSize, height: iconSize)
+                            .scaleEffect(isHovered ? 1.05 : 1.0)
+                            .shadow(
+                                color: isHovered ? Color.cyan.opacity(0.18) : Color.black.opacity(0.25),
+                                radius: isHovered ? 4 : 2,
                                 x: 0,
-                                y: isHovered ? 4 : 2)
+                                y: isHovered ? 2 : 1
+                            )
 
-                    // Running indicator dot
-                    if showRunningDot && item.isRunning {
-                        Circle()
-                            .fill(Color.cyan)
-                            .frame(width: 4.5, height: 4.5)
-                            .shadow(color: .cyan, radius: 2)
-                            .offset(y: 7)
+                        // Running indicator dot
+                        if showRunningDot && item.isRunning {
+                            Circle()
+                                .fill(Color.cyan)
+                                .frame(width: 4.5, height: 4.5)
+                                .shadow(color: .cyan.opacity(0.8), radius: 1.5)
+                                .offset(y: 7)
+                        }
+                    }
+                    .frame(width: iconSize, height: iconSize)
+
+                    // Delete mark badge (ջնջելու նշան) shown on right-click
+                    if isMarkedForDeletion {
+                        Button(action: onDelete) {
+                            ZStack {
+                                Circle()
+                                    .fill(Color.red)
+                                    .frame(width: 18, height: 18)
+                                    .shadow(color: Color.black.opacity(0.5), radius: 2, x: 0, y: 1)
+
+                                Image(systemName: "xmark")
+                                    .font(.system(size: 9, weight: .bold))
+                                    .foregroundColor(.white)
+                            }
+                        }
+                        .buttonStyle(.plain)
+                        .offset(x: 6, y: -6)
+                        .transition(.scale.combined(with: .opacity))
                     }
                 }
 
-                // App Name Label (Dock Tooltip style)
+                // App Name Label (Dock Tooltip style) - fixed weight to avoid jitter
                 Text(item.name)
-                    .font(.system(size: 10, weight: isHovered ? .semibold : .regular))
+                    .font(.system(size: 10, weight: .medium))
                     .foregroundColor(isHovered ? .white : .white.opacity(0.75))
                     .lineLimit(1)
                     .truncationMode(.tail)
@@ -390,10 +487,59 @@ struct DockIconView: View {
                         Capsule().fill(Color.clear)
                     )
             }
-            .frame(width: iconSize + 24)
+            .frame(width: iconSize + 22, height: iconSize + 26)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .background(
+            RightClickDetector(onRightClick: onRightClick)
+        )
+        .contextMenu {
+            Button(role: .destructive, action: onDelete) {
+                Label("Հեռացնել TopDock-ից", systemImage: "trash")
+            }
+
+            Divider()
+
+            Button(action: onTap) {
+                Label("Բացել «\(item.name)»", systemImage: "arrow.up.forward.app")
+            }
+
+            Button(action: {
+                let url = URL(fileURLWithPath: item.path)
+                NSWorkspace.shared.activateFileViewerSelecting([url])
+            }) {
+                Label("Ցույց տալ Finder-ում", systemImage: "folder")
+            }
+        }
         .onHover(perform: onHover)
+        .animation(.easeOut(duration: 0.15), value: isHovered)
+        .animation(.spring(response: 0.25, dampingFraction: 0.8), value: isMarkedForDeletion)
+    }
+}
+
+// MARK: - Right Click Event Interceptor
+struct RightClickDetector: NSViewRepresentable {
+    var onRightClick: () -> Void
+
+    func makeNSView(context: Context) -> NSView {
+        let view = RightClickNSView()
+        view.onRightClick = onRightClick
+        return view
+    }
+
+    func updateNSView(_ nsView: NSView, context: Context) {
+        if let v = nsView as? RightClickNSView {
+            v.onRightClick = onRightClick
+        }
+    }
+
+    private class RightClickNSView: NSView {
+        var onRightClick: (() -> Void)?
+
+        override func rightMouseDown(with event: NSEvent) {
+            onRightClick?()
+            super.rightMouseDown(with: event)
+        }
     }
 }

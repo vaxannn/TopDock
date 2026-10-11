@@ -15,13 +15,7 @@ public struct DockItem: Identifiable, Codable, Equatable {
     }
 
     public var icon: NSImage {
-        if FileManager.default.fileExists(atPath: path) {
-            return NSWorkspace.shared.icon(forFile: path)
-        }
-        if let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleIdentifier) {
-            return NSWorkspace.shared.icon(forFile: url.path)
-        }
-        return NSWorkspace.shared.icon(for: .application)
+        Self.cleanAppIcon(forPath: path, bundleIdentifier: bundleIdentifier)
     }
 
     public var isRunning: Bool {
@@ -42,5 +36,43 @@ public struct DockItem: Identifiable, Codable, Equatable {
             config.activates = true
             NSWorkspace.shared.openApplication(at: url, configuration: config, completionHandler: nil)
         }
+    }
+
+    /// Returns a pristine application icon without any system alias or shortcut arrow decorations.
+    public static func cleanAppIcon(forPath rawPath: String, bundleIdentifier: String = "") -> NSImage {
+        let originalURL = URL(fileURLWithPath: rawPath)
+        let resolvedURL = originalURL.resolvingSymlinksInPath()
+        let pathToUse = FileManager.default.fileExists(atPath: resolvedURL.path) ? resolvedURL.path : rawPath
+
+        if FileManager.default.fileExists(atPath: pathToUse) {
+            // Check if bundle has a direct .icns file to ensure 0% alias badges
+            if let bundle = Bundle(path: pathToUse) {
+                if let iconFile = bundle.infoDictionary?["CFBundleIconFile"] as? String {
+                    let ext = (iconFile as NSString).pathExtension.isEmpty ? "icns" : ""
+                    if let iconURL = bundle.url(forResource: iconFile, withExtension: ext),
+                       let image = NSImage(contentsOf: iconURL) {
+                        return image
+                    }
+                }
+            }
+            return NSWorkspace.shared.icon(forFile: pathToUse)
+        }
+
+        if !bundleIdentifier.isEmpty,
+           let appUrl = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleIdentifier) {
+            let resolved = appUrl.resolvingSymlinksInPath()
+            if let bundle = Bundle(url: resolved) {
+                if let iconFile = bundle.infoDictionary?["CFBundleIconFile"] as? String {
+                    let ext = (iconFile as NSString).pathExtension.isEmpty ? "icns" : ""
+                    if let iconURL = bundle.url(forResource: iconFile, withExtension: ext),
+                       let image = NSImage(contentsOf: iconURL) {
+                        return image
+                    }
+                }
+            }
+            return NSWorkspace.shared.icon(forFile: resolved.path)
+        }
+
+        return NSWorkspace.shared.icon(for: .application)
     }
 }
