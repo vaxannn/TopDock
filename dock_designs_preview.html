@@ -1,0 +1,2002 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TopDock - 5 Կոմպակտ Մինիմալիստական Դիզայններ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #0c0d11;
+      --card-bg: rgba(22, 24, 31, 0.7);
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-specular: rgba(255, 255, 255, 0.16);
+      --accent-cyan: #38bdf8;
+      --accent-blue: #0284c7;
+      --text-primary: #f8fafc;
+      --text-secondary: rgba(248, 250, 252, 0.65);
+      --text-muted: rgba(248, 250, 252, 0.4);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Plus Jakarta Sans", sans-serif;
+      background: var(--bg-dark);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      transition: background 0.4s ease;
+    }
+
+    /* Backgrounds */
+    .bg-sequoia {
+      background: radial-gradient(circle at 50% 15%, #2a203c 0%, #15141e 50%, #0a090e 100%);
+    }
+    .bg-sonoma {
+      background: radial-gradient(ellipse at 80% 20%, #1e3a5f 0%, #0d1e33 45%, #050a12 100%);
+    }
+    .bg-abstract {
+      background: radial-gradient(circle at 20% 30%, #301934 0%, #111425 45%, #08090d 100%);
+    }
+    .bg-dark-minimal {
+      background: #121316;
+    }
+
+    /* Top Control Bar */
+    header.toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      padding: 14px 28px;
+      background: rgba(12, 13, 17, 0.85);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .toolbar-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .toolbar-title h1 {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: #fff;
+    }
+
+    .toolbar-title .badge {
+      font-size: 11px;
+      font-weight: 500;
+      padding: 3px 8px;
+      border-radius: 12px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent-cyan);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .pill-group {
+      display: flex;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .pill-btn {
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      border: none;
+      background: transparent;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill-btn:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .pill-btn.active {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.14);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Main Container */
+    main.content {
+      flex: 1;
+      padding: 40px 24px 80px;
+      max-width: 1400px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .intro-banner {
+      margin-bottom: 36px;
+      text-align: center;
+    }
+
+    .intro-banner p {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      max-width: 680px;
+      margin: 8px auto 0;
+      line-height: 1.5;
+    }
+
+    .intro-tags {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    .intro-tag {
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      color: var(--text-muted);
+    }
+
+    .intro-tag.highlight {
+      background: rgba(239, 68, 68, 0.12);
+      border-color: rgba(239, 68, 68, 0.3);
+      color: #fca5a5;
+    }
+
+    /* Showcase Layout */
+    .showcase-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 60px;
+    }
+
+    .design-card {
+      display: flex;
+      flex-direction: column;
+      background: rgba(18, 20, 26, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 24px;
+      padding: 30px;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+      transition: border-color 0.3s ease;
+    }
+
+    .design-card:hover {
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+
+    .design-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .design-meta-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .design-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent-cyan);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .design-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: #fff;
+    }
+
+    .design-desc {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .design-pill-tag {
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      color: var(--text-secondary);
+    }
+
+    .dock-stage {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 50px 20px;
+      border-radius: 18px;
+      background: radial-gradient(ellipse at center, rgba(30, 34, 45, 0.5) 0%, rgba(10, 11, 15, 0.8) 100%);
+      border: 1px dashed rgba(255, 255, 255, 0.08);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Common App Icons CSS */
+    .app-icon-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .app-icon-wrap:hover {
+      transform: translateY(-4px);
+    }
+
+    .app-icon-wrap:active {
+      transform: translateY(-1px) scale(0.96);
+    }
+
+    .app-icon-squircle {
+      width: 52px;
+      height: 52px;
+      border-radius: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.25);
+      transition: all 0.2s ease;
+      overflow: hidden;
+    }
+
+    .app-icon-wrap:hover .app-icon-squircle {
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45), inset 0 1px 1.5px rgba(255, 255, 255, 0.4);
+    }
+
+    .app-label {
+      font-size: 11px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.85);
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 68px;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+      transition: color 0.15s ease;
+    }
+
+    .app-icon-wrap:hover .app-label {
+      color: #fff;
+    }
+
+    /* Running Dot */
+    .running-dot {
+      position: absolute;
+      bottom: -6px;
+      width: 4.5px;
+      height: 4.5px;
+      border-radius: 50%;
+      background: #38bdf8;
+      box-shadow: 0 0 6px #38bdf8, 0 0 10px rgba(56, 189, 248, 0.8);
+      animation: pulseDot 2.8s infinite ease-in-out;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 0.85; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.2); }
+    }
+
+    /* App 1: SwitchBar */
+    .icon-switchbar {
+      background: linear-gradient(145deg, #1e222d, #0d0f15);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    /* App 2: Google Chrome */
+    .icon-chrome {
+      background: #ffffff;
+    }
+
+    /* App 3: AndroidHub */
+    .icon-androidhub {
+      background: radial-gradient(circle at 50% 30%, #153243, #09121d);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+    }
+
+    /* App 4: News Hunter */
+    .icon-newshunter {
+      background: linear-gradient(135deg, #2b2d35, #14151b);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    /* App 5: Claude */
+    .icon-claude {
+      background: linear-gradient(135deg, #d97757, #c15f3e);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    /* ==========================================================================
+       DESIGN 1: "Liquid Glass Minimal" (macOS Next Glass)
+       ========================================================================== */
+    .dock-d1 {
+      width: 530px;
+      background: rgba(30, 32, 38, 0.72);
+      backdrop-filter: blur(36px) saturate(200%);
+      -webkit-backdrop-filter: blur(36px) saturate(200%);
+      border-radius: 22px;
+      border: 0.75px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 
+        0 24px 48px -12px rgba(0, 0, 0, 0.65),
+        0 0 0 1px rgba(0, 0, 0, 0.3),
+        inset 0 1px 1px rgba(255, 255, 255, 0.2);
+      padding: 11px 14px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      position: relative;
+    }
+
+    /* Top Bar D1: Full search + 3 glass icons */
+    .d1-top-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .d1-search {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 0.5px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 6px 10px;
+      transition: all 0.2s ease;
+    }
+
+    .d1-search:focus-within {
+      background: rgba(255, 255, 255, 0.10);
+      border-color: rgba(56, 189, 248, 0.45);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.15);
+    }
+
+    .d1-search svg {
+      width: 12px;
+      height: 12px;
+      fill: rgba(255, 255, 255, 0.5);
+    }
+
+    .d1-search input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      outline: none;
+      font-size: 11.5px;
+      color: #fff;
+      font-family: inherit;
+    }
+
+    .d1-search input::placeholder {
+      color: rgba(255, 255, 255, 0.38);
+    }
+
+    .d1-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .d1-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 0.5px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: rgba(255, 255, 255, 0.75);
+      transition: all 0.15s ease;
+    }
+
+    .d1-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.16);
+    }
+
+    .d1-btn svg {
+      width: 11px;
+      height: 11px;
+      fill: currentColor;
+    }
+
+    /* Content Area D1 */
+    .d1-apps-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-evenly;
+      padding: 10px 6px 12px;
+    }
+
+    /* Footer D1 */
+    .d1-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 6px 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      font-size: 10px;
+      color: rgba(255, 255, 255, 0.42);
+    }
+
+    .d1-stepper {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .d1-step-btn {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255, 255, 255, 0.07);
+      color: rgba(255, 255, 255, 0.7);
+      font-size: 9px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .d1-step-btn:hover {
+      background: rgba(255, 255, 255, 0.15);
+      color: #fff;
+    }
+
+    .d1-step-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: rgba(255, 255, 255, 0.75);
+      min-width: 14px;
+      text-align: center;
+    }
+
+
+    /* ==========================================================================
+       DESIGN 2: "Spotlight Island" (Raycast / VisionOS Dynamic Pill)
+       ========================================================================== */
+    .dock-d2 {
+      width: 530px;
+      background: rgba(18, 20, 27, 0.82);
+      backdrop-filter: blur(40px) saturate(180%);
+      -webkit-backdrop-filter: blur(40px) saturate(180%);
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 
+        0 30px 60px -15px rgba(0, 0, 0, 0.8),
+        inset 0 1px 0 rgba(255, 255, 255, 0.15);
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Top Bar D2: Integrated Capsule Command Bar */
+    .d2-command-bar {
+      display: flex;
+      align-items: center;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 30px;
+      padding: 5px 6px 5px 12px;
+      gap: 8px;
+    }
+
+    .d2-search-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .d2-search-left svg {
+      width: 13px;
+      height: 13px;
+      fill: #38bdf8;
+    }
+
+    .d2-search-left input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      outline: none;
+      font-size: 12px;
+      color: #fff;
+      font-family: inherit;
+    }
+
+    .d2-search-left input::placeholder {
+      color: rgba(255, 255, 255, 0.35);
+    }
+
+    .d2-badge-shortcut {
+      font-size: 9.5px;
+      font-family: 'JetBrains Mono', monospace;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.08);
+      color: rgba(255, 255, 255, 0.5);
+      border: 0.5px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .d2-integrated-actions {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 20px;
+      padding: 2px;
+    }
+
+    .d2-icon-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .d2-icon-btn:hover {
+      background: rgba(255, 255, 255, 0.15);
+      color: #fff;
+    }
+
+    .d2-icon-btn svg {
+      width: 10px;
+      height: 10px;
+      fill: currentColor;
+    }
+
+    .d2-apps-shelf {
+      display: flex;
+      align-items: center;
+      justify-content: space-evenly;
+      padding: 10px 4px 12px;
+    }
+
+    /* Pedestal App Tile */
+    .d2-tile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 8px 10px 6px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid transparent;
+      transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .d2-tile:hover {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: rgba(255, 255, 255, 0.1);
+      transform: translateY(-5px);
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    .d2-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 8px 2px;
+      font-size: 10px;
+      color: rgba(255, 255, 255, 0.4);
+    }
+
+    .d2-status-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.04);
+      padding: 2px 8px;
+      border-radius: 12px;
+      border: 0.5px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .d2-status-pill .indicator {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: #38bdf8;
+    }
+
+
+    /* ==========================================================================
+       DESIGN 3: "Ultra-Pill Minimal" (Lowest Profile, Super Clean)
+       ========================================================================== */
+    .dock-d3 {
+      width: 530px;
+      background: rgba(24, 26, 33, 0.88);
+      backdrop-filter: blur(50px);
+      -webkit-backdrop-filter: blur(50px);
+      border-radius: 26px;
+      border: 0.5px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+      padding: 10px 16px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .d3-micro-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 2px;
+    }
+
+    .d3-search-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 20px;
+      padding: 4px 12px;
+      border: 0.5px solid rgba(255, 255, 255, 0.08);
+      width: 240px;
+      transition: all 0.2s ease;
+    }
+
+    .d3-search-pill:focus-within {
+      width: 310px;
+      background: rgba(255, 255, 255, 0.09);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .d3-search-pill svg {
+      width: 11px;
+      height: 11px;
+      fill: rgba(255, 255, 255, 0.45);
+    }
+
+    .d3-search-pill input {
+      border: none;
+      background: transparent;
+      outline: none;
+      font-size: 11px;
+      color: #fff;
+      font-family: inherit;
+      width: 100%;
+    }
+
+    .d3-actions-cluster {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .d3-action-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.05);
+      border: 0.5px solid rgba(255, 255, 255, 0.07);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(255, 255, 255, 0.7);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .d3-action-dot:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      transform: scale(1.06);
+    }
+
+    .d3-action-dot svg {
+      width: 10px;
+      height: 10px;
+      fill: currentColor;
+    }
+
+    .d3-apps-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-evenly;
+      padding: 10px 0 10px;
+    }
+
+    .d3-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 6px 2px;
+      font-size: 9.5px;
+      color: rgba(255, 255, 255, 0.35);
+      letter-spacing: 0.02em;
+    }
+
+
+    /* ==========================================================================
+       DESIGN 4: "Stealth Titanium" (MacBook Space Black Aesthetic)
+       ========================================================================== */
+    .dock-d4 {
+      width: 530px;
+      background: linear-gradient(180deg, #18191f 0%, #101115 100%);
+      border-radius: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      box-shadow: 
+        0 25px 50px -10px rgba(0, 0, 0, 0.9),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2),
+        inset 0 0 0 1px rgba(0, 0, 0, 0.5);
+      padding: 10px 14px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .d4-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .d4-search-box {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #0b0c0f;
+      border-radius: 8px;
+      padding: 6px 10px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.5);
+      transition: all 0.2s ease;
+    }
+
+    .d4-search-box:focus-within {
+      border-color: #38bdf8;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.5), 0 0 0 1px #38bdf8;
+    }
+
+    .d4-search-box svg {
+      width: 11px;
+      height: 11px;
+      fill: #38bdf8;
+    }
+
+    .d4-search-box input {
+      border: none;
+      background: transparent;
+      outline: none;
+      font-size: 11.5px;
+      color: #fff;
+      font-family: inherit;
+      width: 100%;
+    }
+
+    .d4-btn-group {
+      display: flex;
+      gap: 4px;
+      background: #0b0c0f;
+      padding: 3px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .d4-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 5px;
+      border: none;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .d4-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+    }
+
+    .d4-btn svg {
+      width: 11px;
+      height: 11px;
+      fill: currentColor;
+    }
+
+    .d4-apps-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-evenly;
+      padding: 10px 4px 12px;
+      background: rgba(0, 0, 0, 0.15);
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.02);
+    }
+
+    .d4-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 4px 0;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      color: rgba(255, 255, 255, 0.4);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .d4-stepper {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .d4-stepper-btn {
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+      background: #0b0c0f;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: #fff;
+      font-size: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .d4-stepper-btn:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+
+    /* ==========================================================================
+       DESIGN 5: "Zen Vision" (VisionOS Frosted Glass & Floating Elements)
+       ========================================================================== */
+    .dock-d5 {
+      width: 530px;
+      background: radial-gradient(120% 120% at 50% 0%, rgba(55, 60, 75, 0.45) 0%, rgba(20, 22, 30, 0.8) 100%);
+      backdrop-filter: blur(45px) saturate(210%);
+      -webkit-backdrop-filter: blur(45px) saturate(210%);
+      border-radius: 28px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 
+        0 30px 60px -10px rgba(0, 0, 0, 0.65),
+        inset 0 1.5px 2px rgba(255, 255, 255, 0.35);
+      padding: 12px 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      position: relative;
+    }
+
+    .d5-top-cluster {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .d5-search-pill {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 20px;
+      padding: 6px 14px;
+      border: 0.5px solid rgba(255, 255, 255, 0.12);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.2);
+    }
+
+    .d5-search-pill svg {
+      width: 12px;
+      height: 12px;
+      fill: rgba(255, 255, 255, 0.6);
+    }
+
+    .d5-search-pill input {
+      border: none;
+      background: transparent;
+      outline: none;
+      font-size: 11.5px;
+      color: #fff;
+      font-family: inherit;
+      width: 100%;
+    }
+
+    .d5-capsule-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 20px;
+      padding: 3px 6px;
+      border: 0.5px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .d5-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .d5-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+      transform: scale(1.08);
+    }
+
+    .d5-btn svg {
+      width: 11px;
+      height: 11px;
+      fill: currentColor;
+    }
+
+    .d5-apps-shelf {
+      display: flex;
+      align-items: center;
+      justify-content: space-evenly;
+      padding: 10px 4px 14px;
+      position: relative;
+    }
+
+    /* Soft reflection under icons */
+    .d5-shelf-floor {
+      position: absolute;
+      bottom: 2px;
+      left: 10%;
+      right: 10%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+    }
+
+    .d5-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 8px 0;
+      font-size: 10px;
+      color: rgba(255, 255, 255, 0.45);
+    }
+
+    .d5-pill-counter {
+      background: rgba(255, 255, 255, 0.06);
+      padding: 3px 8px;
+      border-radius: 10px;
+      border: 0.5px solid rgba(255, 255, 255, 0.08);
+    }
+
+    /* Interactive click notification toast */
+    .click-toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(50px);
+      background: rgba(18, 20, 27, 0.95);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 30px;
+      font-size: 12.5px;
+      font-weight: 500;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(16px);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      z-index: 999;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .click-toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    /* Icon Jiggle Mode */
+    .jiggle {
+      animation: jiggleAnim 0.28s infinite alternate ease-in-out;
+    }
+
+    @keyframes jiggleAnim {
+      0% { transform: rotate(-1.5deg) translateY(-2px); }
+      100% { transform: rotate(1.5deg) translateY(2px); }
+    }
+
+    /* Comparison Table */
+    .comparison-section {
+      margin-top: 60px;
+      background: rgba(18, 20, 26, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 20px;
+      padding: 30px;
+      backdrop-filter: blur(16px);
+    }
+
+    .comparison-section h2 {
+      font-size: 17px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: #fff;
+    }
+
+    .comparison-section p {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 20px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      text-align: left;
+    }
+
+    th {
+      color: var(--text-muted);
+      font-weight: 500;
+      padding: 12px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      text-transform: uppercase;
+      font-size: 10.5px;
+      letter-spacing: 0.05em;
+    }
+
+    td {
+      padding: 14px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      color: var(--text-secondary);
+    }
+
+    tr:hover td {
+      background: rgba(255, 255, 255, 0.02);
+      color: #fff;
+    }
+
+    td strong {
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .badge-feat {
+      display: inline-block;
+      font-size: 10.5px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--accent-cyan);
+    }
+  </style>
+</head>
+<body class="bg-sequoia">
+
+  <!-- Top Toolbar with interactive controls -->
+  <header class="toolbar">
+    <div class="toolbar-title">
+      <h1>TopDock UI Concepts</h1>
+      <span class="badge">5 Տարբերակ</span>
+    </div>
+
+    <div class="toolbar-actions">
+      <!-- Background switcher -->
+      <div class="pill-group">
+        <span style="font-size: 11px; color: var(--text-muted); padding: 0 8px;">Պաստառ՝</span>
+        <button class="pill-btn active" onclick="setWallpaper('bg-sequoia', this)">Sequoia</button>
+        <button class="pill-btn" onclick="setWallpaper('bg-sonoma', this)">Sonoma</button>
+        <button class="pill-btn" onclick="setWallpaper('bg-abstract', this)">Studio</button>
+        <button class="pill-btn" onclick="setWallpaper('bg-dark-minimal', this)">Մուգ</button>
+      </div>
+
+      <!-- View filter -->
+      <div class="pill-group">
+        <button class="pill-btn active" onclick="filterView('all', this)">Բոլորը միասին</button>
+        <button class="pill-btn" onclick="filterView('d1', this)">1. Liquid Glass</button>
+        <button class="pill-btn" onclick="filterView('d2', this)">2. Spotlight</button>
+        <button class="pill-btn" onclick="filterView('d3', this)">3. Ultra-Pill</button>
+        <button class="pill-btn" onclick="filterView('d4', this)">4. Titanium</button>
+        <button class="pill-btn" onclick="filterView('d5', this)">5. Vision Zen</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="content">
+    <div class="intro-banner">
+      <h2 style="font-size: 24px; font-weight: 700; color: #fff; letter-spacing: -0.02em;">Մինիմալիստական & Կոմպակտ Դիզայններ</h2>
+      <p>
+        Բոլոր 5 տարբերակներից ամբողջությամբ հեռացված են <strong>«TopDock»</strong> և <strong>«Բոլորը»</strong> տեքստերը՝ տարածքն ազատելու և ժամանակակից macOS/VisionOS մաքուր էսթետիկա ապահովելու համար:
+      </p>
+      <div class="intro-tags">
+        <span class="intro-tag highlight">✕ Առանց «TopDock»</span>
+        <span class="intro-tag highlight">✕ Առանց «Բոլորը»</span>
+        <span class="intro-tag">✓ Նույն կոմպակտ չափերը (~530px)</span>
+        <span class="intro-tag">✓ Ինտերակտիվ (Search, Hover, Click, Stepper)</span>
+        <span class="intro-tag">✓ Ակտիվ հավելվածների լուսավոր կետեր</span>
+      </div>
+    </div>
+
+    <div class="showcase-grid">
+
+      <!-- ==========================================
+           CONCEPT 1: Liquid Glass Minimal
+           ========================================== -->
+      <div class="design-card" id="card-d1">
+        <div class="design-meta">
+          <div class="design-meta-left">
+            <div class="design-num">1</div>
+            <div>
+              <div class="design-title">Liquid Glass Minimal (macOS Tahoe / Liquid Glass)</div>
+              <div class="design-desc">Լիարժեք լայնությամբ որոնման դաշտ, թափանցիկ ապակե գործիքների կոճակներ, մաքուր հավասարակշռված տեսք:</div>
+            </div>
+          </div>
+          <div class="design-pill-tag">Առավելագույն մաքրություն</div>
+        </div>
+
+        <div class="dock-stage">
+          <!-- Dock 1 -->
+          <div class="dock-d1" id="dock1">
+            <!-- Top Bar: Search + 3 glass action buttons -->
+            <div class="d1-top-bar">
+              <div class="d1-search">
+                <svg viewBox="0 0 24 24"><path d="M10 4a6 6 0 100 12 6 6 0 000-12zm-8 6a8 8 0 1114.32 4.906l5.387 5.387a1 1 0 01-1.414 1.414l-5.387-5.387A8 8 0 012 10z"/></svg>
+                <input type="text" placeholder="Որոնել հավելված..." oninput="handleSearch(this.value)">
+              </div>
+              <div class="d1-actions">
+                <button class="d1-btn" title="Ավելացնել հավելված Finder-ից" onclick="showToast('Ֆայլի ընտրություն Finder-ից...')">
+                  <svg viewBox="0 0 24 24"><path d="M19 11h-6V5a1 1 0 00-2 0v6H5a1 1 0 000 2h6v6a1 1 0 002 0v-6h6a1 1 0 000-2z"/></svg>
+                </button>
+                <button class="d1-btn" title="Վերադասավորել / Խմբագրել" onclick="toggleJiggle()">
+                  <svg viewBox="0 0 24 24"><path d="M12 2l3 3h-2v4h4V7l3 3-3 3v-2h-4v4h2l-3 3-3-3h2v-4H7v2l-3-3 3-3v2h4V5H9l3-3z"/></svg>
+                </button>
+                <button class="d1-btn" title="Կարգավորումներ" onclick="showToast('Կարգավորումների պատուհան')">
+                  <svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 100-6 3 3 0 000 6zm8.94-2.5a8.03 8.03 0 000-1l2.12-1.65a.5.5 0 00.12-.64l-2.01-3.48a.5.5 0 00-.61-.22l-2.49 1a7.96 7.96 0 00-1.73-1l-.38-2.65A.5.5 0 0015.46 2h-4.02a.5.5 0 00-.49.42l-.38 2.65c-.62.26-1.2.6-1.73 1l-2.49-1a.5.5 0 00-.61.22L3.73 8.71a.5.5 0 00.12.64L5.97 11a8.03 8.03 0 000 1l-2.12 1.65a.5.5 0 00-.12.64l2.01 3.48c.15.25.44.35.61.22l2.49-1c.53.4 1.11.74 1.73 1l.38 2.65c.04.24.25.42.49.42h4.02c.24 0 .45-.18.49-.42l.38-2.65c.62-.26 1.2-.6 1.73-1l2.49 1c.2.08.46.03.61-.22l2.01-3.48a.5.5 0 00-.12-.64L19.94 12.5z"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Apps Row -->
+            <div class="d1-apps-row">
+              <!-- SwitchBar -->
+              <div class="app-icon-wrap" onclick="launchApp('SwitchBar')">
+                <div class="app-icon-squircle icon-switchbar">
+                  <svg width="28" height="28" viewBox="0 0 40 40" fill="none">
+                    <rect x="8" y="10" width="24" height="12" rx="6" fill="#0284c7"/>
+                    <circle cx="26" cy="16" r="4.5" fill="#ffffff"/>
+                    <rect x="8" y="24" width="24" height="6" rx="3" fill="#222734"/>
+                    <circle cx="12" cy="27" r="2" fill="#525d73"/>
+                  </svg>
+                </div>
+                <span class="app-label">SwitchBar</span>
+                <span class="running-dot"></span>
+              </div>
+
+              <!-- Chrome -->
+              <div class="app-icon-wrap" onclick="launchApp('Google Chrome')">
+                <div class="app-icon-squircle icon-chrome">
+                  <svg width="34" height="34" viewBox="0 0 100 100">
+                    <circle cx="50" cy="50" r="48" fill="#fff"/>
+                    <path d="M50 50L75 6.7A50 50 0 005.4 30.6L31 75l19-25z" fill="#ea4335"/>
+                    <path d="M50 50l-19 25A50 50 0 0094.6 69.4L69 25 50 50z" fill="#fbbc05"/>
+                    <path d="M50 50l19-25A50 50 0 005.4 30.6L24.4 63.4 50 50z" fill="#34a853"/>
+                    <circle cx="50" cy="50" r="21" fill="#fff"/>
+                    <circle cx="50" cy="50" r="17" fill="#1a73e8"/>
+                  </svg>
+                </div>
+                <span class="app-label">Google Chro…</span>
+              </div>
+
+              <!-- AndroidHub -->
+              <div class="app-icon-wrap" onclick="launchApp('AndroidHub')">
+                <div class="app-icon-squircle icon-androidhub">
+                  <svg width="30" height="30" viewBox="0 0 100 100">
+                    <path d="M25 45a25 25 0 0150 0v10H25V45z" fill="#38bdf8"/>
+                    <circle cx="38" cy="40" r="3.5" fill="#09121d"/>
+                    <circle cx="62" cy="40" r="3.5" fill="#09121d"/>
+                    <line x1="33" y1="26" x2="26" y2="18" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+                    <line x1="67" y1="26" x2="74" y2="18" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+                    <rect x="25" y="60" width="50" height="20" rx="4" fill="#0284c7"/>
+                    <circle cx="50" cy="70" r="5" fill="#38bdf8"/>
+                  </svg>
+                </div>
+                <span class="app-label">AndroidHub</span>
+                <span class="running-dot"></span>
+              </div>
+
+              <!-- News Hunter -->
+              <div class="app-icon-wrap" onclick="launchApp('News Hunter')">
+                <div class="app-icon-squircle icon-newshunter">
+                  <svg width="32" height="32" viewBox="0 0 100 100">
+                    <path d="M22 75V25l24 35V25h8v50L30 40v35h-8z" fill="#ffffff"/>
+                    <path d="M58 25h8v20h12V25h8v50h-8V53H66v22h-8V25z" fill="#38bdf8"/>
+                  </svg>
+                </div>
+                <span class="app-label">News Hunter</span>
+              </div>
+
+              <!-- Claude -->
+              <div class="app-icon-wrap" onclick="launchApp('Claude')">
+                <div class="app-icon-squircle icon-claude">
+                  <svg width="32" height="32" viewBox="0 0 100 100" fill="#ffffff">
+                    <g transform="translate(50,50)">
+                      <circle cx="0" cy="0" r="5"/>
+                      <path d="M0 -34L4 -12L-4 -12Z"/>
+                      <path d="M0 34L4 12L-4 12Z"/>
+                      <path d="M-34 0L-12 4L-12 -4Z"/>
+                      <path d="M34 0L12 4L12 -4Z"/>
+                      <path d="M-24 -24L-6 -10L-10 -6Z"/>
+                      <path d="M24 24L6 10L10 6Z"/>
+                      <path d="M24 -24L6 -10L10 -6Z" transform="scale(1, -1)"/>
+                      <path d="M-24 24L-6 10L-10 6Z" transform="scale(1, -1)"/>
+                    </g>
+                  </svg>
+                </div>
+                <span class="app-label">Claude</span>
+              </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="d1-footer">
+              <span>5 հավելված</span>
+              <div class="d1-stepper">
+                <span>Տողում՝</span>
+                <button class="d1-step-btn" onclick="adjustRows(-1)">-</button>
+                <span class="d1-step-num row-count-display">8</span>
+                <button class="d1-step-btn" onclick="adjustRows(1)">+</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==========================================
+           CONCEPT 2: Spotlight Island (Command Capsule)
+           ========================================== -->
+      <div class="design-card" id="card-d2">
+        <div class="design-meta">
+          <div class="design-meta-left">
+            <div class="design-num">2</div>
+            <div>
+              <div class="design-title">Spotlight Island (Dynamic Capsule Command Bar)</div>
+              <div class="design-desc">Կոճակները ներկառուցված են հենց որոնման կապսուլայի մեջ: Կոմպակտ, սիմետրիկ և մաքուր Raycast ոճ:</div>
+            </div>
+          </div>
+          <div class="design-pill-tag">Spotlight / Raycast ոճ</div>
+        </div>
+
+        <div class="dock-stage">
+          <!-- Dock 2 -->
+          <div class="dock-d2" id="dock2">
+            <!-- Command Bar -->
+            <div class="d2-command-bar">
+              <div class="d2-search-left">
+                <svg viewBox="0 0 24 24"><path d="M10 4a6 6 0 100 12 6 6 0 000-12zm-8 6a8 8 0 1114.32 4.906l5.387 5.387a1 1 0 01-1.414 1.414l-5.387-5.387A8 8 0 012 10z"/></svg>
+                <input type="text" placeholder="Որոնել հավելված..." oninput="handleSearch(this.value)">
+                <span class="d2-badge-shortcut">⌘K</span>
+              </div>
+              <div class="d2-integrated-actions">
+                <button class="d2-icon-btn" title="Ավելացնել Finder-ից" onclick="showToast('Ավելացնել հավելված...')">
+                  <svg viewBox="0 0 24 24"><path d="M19 11h-6V5a1 1 0 00-2 0v6H5a1 1 0 000 2h6v6a1 1 0 002 0v-6h6a1 1 0 000-2z"/></svg>
+                </button>
+                <button class="d2-icon-btn" title="Վերադասավորել" onclick="toggleJiggle()">
+                  <svg viewBox="0 0 24 24"><path d="M12 2l3 3h-2v4h4V7l3 3-3 3v-2h-4v4h2l-3 3-3-3h2v-4H7v2l-3-3 3-3v2h4V5H9l3-3z"/></svg>
+                </button>
+                <button class="d2-icon-btn" title="Կարգավորումներ" onclick="showToast('Կարգավորումներ')">
+                  <svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 100-6 3 3 0 000 6zm8.94-2.5a8.03 8.03 0 000-1l2.12-1.65a.5.5 0 00.12-.64l-2.01-3.48a.5.5 0 00-.61-.22l-2.49 1a7.96 7.96 0 00-1.73-1l-.38-2.65A.5.5 0 0015.46 2h-4.02a.5.5 0 00-.49.42l-.38 2.65c-.62.26-1.2.6-1.73 1l-2.49-1a.5.5 0 00-.61.22L3.73 8.71a.5.5 0 00.12.64L5.97 11a8.03 8.03 0 000 1l-2.12 1.65a.5.5 0 00-.12.64l2.01 3.48c.15.25.44.35.61.22l2.49-1c.53.4 1.11.74 1.73 1l.38 2.65c.04.24.25.42.49.42h4.02c.24 0 .45-.18.49-.42l.38-2.65c.62-.26 1.2-.6 1.73-1l2.49 1c.2.08.46.03.61-.22l2.01-3.48a.5.5 0 00-.12-.64L19.94 12.5z"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Apps Shelf with subtle pedestal tiles -->
+            <div class="d2-apps-shelf">
+              <!-- SwitchBar -->
+              <div class="d2-tile" onclick="launchApp('SwitchBar')">
+                <div class="app-icon-squircle icon-switchbar">
+                  <svg width="28" height="28" viewBox="0 0 40 40" fill="none">
+                    <rect x="8" y="10" width="24" height="12" rx="6" fill="#0284c7"/>
+                    <circle cx="26" cy="16" r="4.5" fill="#ffffff"/>
+                    <rect x="8" y="24" width="24" height="6" rx="3" fill="#222734"/>
+                    <circle cx="12" cy="27" r="2" fill="#525d73"/>
+                  </svg>
+                </div>
+                <span class="app-label" style="margin-top: 6px;">SwitchBar</span>
+                <span class="running-dot"></span>
+              </div>
+
+              <!-- Chrome -->
+              <div class="d2-tile" onclick="launchApp('Google Chrome')">
+                <div class="app-icon-squircle icon-chrome">
+                  <svg width="34" height="34" viewBox="0 0 100 100">
+                    <circle cx="50" cy="50" r="48" fill="#fff"/>
+                    <path d="M50 50L75 6.7A50 50 0 005.4 30.6L31 75l19-25z" fill="#ea4335"/>
+                    <path d="M50 50l-19 25A50 50 0 0094.6 69.4L69 25 50 50z" fill="#fbbc05"/>
+                    <path d="M50 50l19-25A50 50 0 005.4 30.6L24.4 63.4 50 50z" fill="#34a853"/>
+                    <circle cx="50" cy="50" r="21" fill="#fff"/>
+                    <circle cx="50" cy="50" r="17" fill="#1a73e8"/>
+                  </svg>
+                </div>
+                <span class="app-label" style="margin-top: 6px;">Google Chro…</span>
+              </div>
+
+              <!-- AndroidHub -->
+              <div class="d2-tile" onclick="launchApp('AndroidHub')">
+                <div class="app-icon-squircle icon-androidhub">
+                  <svg width="30" height="30" viewBox="0 0 100 100">
+                    <path d="M25 45a25 25 0 0150 0v10H25V45z" fill="#38bdf8"/>
+                    <circle cx="38" cy="40" r="3.5" fill="#09121d"/>
+                    <circle cx="62" cy="40" r="3.5" fill="#09121d"/>
+                    <line x1="33" y1="26" x2="26" y2="18" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+                    <line x1="67" y1="26" x2="74" y2="18" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+                    <rect x="25" y="60" width="50" height="20" rx="4" fill="#0284c7"/>
+                    <circle cx="50" cy="70" r="5" fill="#38bdf8"/>
+                  </svg>
+                </div>
+                <span class="app-label" style="margin-top: 6px;">AndroidHub</span>
+                <span class="running-dot"></span>
+              </div>
+
+              <!-- News Hunter -->
+              <div class="d2-tile" onclick="launchApp('News Hunter')">
+                <div class="app-icon-squircle icon-newshunter">
+                  <svg width="32" height="32" viewBox="0 0 100 100">
+                    <path d="M22 75V25l24 35V25h8v50L30 40v35h-8z" fill="#ffffff"/>
+                    <path d="M58 25h8v20h12V25h8v50h-8V53H66v22h-8V25z" fill="#38bdf8"/>
+                  </svg>
+                </div>
+                <span class="app-label" style="margin-top: 6px;">News Hunter</span>
+              </div>
+
+              <!-- Claude -->
+              <div class="d2-tile" onclick="launchApp('Claude')">
+                <div class="app-icon-squircle icon-claude">
+                  <svg width="32" height="32" viewBox="0 0 100 100" fill="#ffffff">
+                    <g transform="translate(50,50)">
+                      <circle cx="0" cy="0" r="5"/>
+                      <path d="M0 -34L4 -12L-4 -12Z"/>
+                      <path d="M0 34L4 12L-4 12Z"/>
+                      <path d="M-34 0L-12 4L-12 -4Z"/>
+                      <path d="M34 0L12 4L12 -4Z"/>
+                      <path d="M-24 -24L-6 -10L-10 -6Z"/>
+                      <path d="M24 24L6 10L10 6Z"/>
+                      <path d="M24 -24L6 -10L10 -6Z" transform="scale(1, -1)"/>
+                      <path d="M-24 24L-6 10L-10 6Z" transform="scale(1, -1)"/>
+                    </g>
+                  </svg>
+                </div>
+                <span class="app-label" style="margin-top: 6px;">Claude</span>
+              </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="d2-footer">
+              <div class="d2-status-pill">
+                <span class="indicator"></span>
+                <span>5 հավելված պատրաստ</span>
+              </div>
+              <div style="display: flex; align-items: center; gap: 5px;">
+                <span>Տողում՝</span>
+                <span style="color:#fff; font-weight:600;" class="row-count-display">8</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==========================================
+           CONCEPT 3: Ultra-Pill Minimal (Lowest Profile)
+           ========================================== -->
+      <div class="design-card" id="card-d3">
+        <div class="design-meta">
+          <div class="design-meta-left">
+            <div class="design-num">3</div>
+            <div>
+              <div class="design-title">Ultra-Pill Minimal (Mac Floating Bar)</div>
+              <div class="design-desc">Նվազագույն բարձրություն, նուրբ կլորացված եզրեր, ընդարձակվող որոնման դաշտ և կլոր մինի-կոճակներ:</div>
+            </div>
+          </div>
+          <div class="design-pill-tag">Ամենակոմպակտը</div>
+        </div>
+
+        <div class="dock-stage">
+          <!-- Dock 3 -->
+          <div class="dock-d3" id="dock3">
+            <!-- Micro Header -->
+            <div class="d3-micro-header">
+              <div class="d3-search-pill">
+                <svg viewBox="0 0 24 24"><path d="M10 4a6 6 0 100 12 6 6 0 000-12zm-8 6a8 8 0 1114.32 4.906l5.387 5.387a1 1 0 01-1.414 1.414l-5.387-5.387A8 8 0 012 10z"/></svg>
+                <input type="text" placeholder="Որոնել..." oninput="handleSearch(this.value)">
+              </div>
+              <div class="d3-actions-cluster">
+                <button class="d3-action-dot" title="Ավելացնել" onclick="showToast('Ավելացնել հավելված')">
+                  <svg viewBox="0 0 24 24"><path d="M19 11h-6V5a1 1 0 00-2 0v6H5a1 1 0 000 2h6v6a1 1 0 002 0v-6h6a1 1 0 000-2z"/></svg>
+                </button>
+                <button class="d3-action-dot" title="Վերադասավորել" onclick="toggleJiggle()">
+                  <svg viewBox="0 0 24 24"><path d="M12 2l3 3h-2v4h4V7l3 3-3 3v-2h-4v4h2l-3 3-3-3h2v-4H7v2l-3-3 3-3v2h4V5H9l3-3z"/></svg>
+                </button>
+                <button class="d3-action-dot" title="Կարգավորումներ" onclick="showToast('Կարգավորումներ')">
+                  <svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 100-6 3 3 0 000 6zm8.94-2.5a8.03 8.03 0 000-1l2.12-1.65a.5.5 0 00.12-.64l-2.01-3.48a.5.5 0 00-.61-.22l-2.49 1a7.96 7.96 0 00-1.73-1l-.38-2.65A.5.5 0 0015.46 2h-4.02a.5.5 0 00-.49.42l-.38 2.65c-.62.26-1.2.6-1.73 1l-2.49-1a.5.5 0 00-.61.22L3.73 8.71a.5.5 0 00.12.64L5.97 11a8.03 8.03 0 000 1l-2.12 1.65a.5.5 0 00-.12.64l2.01 3.48c.15.25.44.35.61.22l2.49-1c.53.4 1.11.74 1.73 1l.38 2.65c.04.24.25.42.49.42h4.02c.24 0 .45-.18.49-.42l.38-2.65c.62-.26 1.2-.6 1.73-1l2.49 1c.2.08.46.03.61-.22l2.01-3.48a.5.5 0 00-.12-.64L19.94 12.5z"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Apps Row -->
+            <div class="d3-apps-row">
+              <div class="app-icon-wrap" onclick="launchApp('SwitchBar')">
+                <div class="app-icon-squircle icon-switchbar">
+                  <svg width="28" height="28" viewBox="0 0 40 40" fill="none">
+                    <rect x="8" y="10" width="24" height="12" rx="6" fill="#0284c7"/>
+                    <circle cx="26" cy="16" r="4.5" fill="#ffffff"/>
+                    <rect x="8" y="24" width="24" height="6" rx="3" fill="#222734"/>
+                    <circle cx="12" cy="27" r="2" fill="#525d73"/>
+                  </svg>
+                </div>
+                <span class="app-label">SwitchBar</span>
+                <span class="running-dot"></span>
+              </div>
+
+              <div class="app-icon-wrap" onclick="launchApp('Google Chrome')">
+                <div class="app-icon-squircle icon-chrome">
+                  <svg width="34" height="34" viewBox="0 0 100 100">
+                    <circle cx="50" cy="50" r="48" fill="#fff"/>
+                    <path d="M50 50L75 6.7A50 50 0 005.4 30.6L31 75l19-25z" fill="#ea4335"/>
+                    <path d="M50 50l-19 25A50 50 0 0094.6 69.4L69 25 50 50z" fill="#fbbc05"/>
+                    <path d="M50 50l19-25A50 50 0 005.4 30.6L24.4 63.4 50 50z" fill="#34a853"/>
+                    <circle cx="50" cy="50" r="21" fill="#fff"/>
+                    <circle cx="50" cy="50" r="17" fill="#1a73e8"/>
+                  </svg>
+                </div>
+                <span class="app-label">Google Chro…</span>
+              </div>
+
+              <div class="app-icon-wrap" onclick="launchApp('AndroidHub')">
+                <div class="app-icon-squircle icon-androidhub">
+                  <svg width="30" height="30" viewBox="0 0 100 100">
+                    <path d="M25 45a25 25 0 0150 0v10H25V45z" fill="#38bdf8"/>
+                    <circle cx="38" cy="40" r="3.5" fill="#09121d"/>
+                    <circle cx="62" cy="40" r="3.5" fill="#09121d"/>
+                    <line x1="33" y1="26" x2="26" y2="18" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+                    <line x1="67" y1="26" x2="74" y2="18" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+                    <rect x="25" y="60" width="50" height="20" rx="4" fill="#0284c7"/>
+                    <circle cx="50" cy="70" r="5" fill="#38bdf8"/>
+                  </svg>
+                </div>
+                <span class="app-label">AndroidHub</span>
+                <span class="running-dot"></span>
+              </div>
+
+              <div class="app-icon-wrap" onclick="launchApp('News Hunter')">
+                <div class="app-icon-squircle icon-newshunter">
+                  <svg width="32" height="32" viewBox="0 0 100 100">
+                    <path d="M22 75V25l24 35V25h8v50L30 40v35h-8z" fill="#ffffff"/>
+                    <path d="M58 25h8v20h12V25h8v50h-8V53H66v22h-8V25z" fill="#38bdf8"/>
+                  </svg>
+                </div>
+                <span class="app-label">News Hunter</span>
+              </div>
+
+              <div class="app-icon-wrap" onclick="launchApp('Claude')">
+                <div class="app-icon-squircle icon-claude">
+                  <svg width="32" height="32" viewBox="0 0 100 100" fill="#ffffff">
+                    <g transform="translate(50,50)">
+                      <circle cx="0" cy="0" r="5"/>
+                      <path d="M0 -34L4 -12L-4 -12Z"/>
+                      <path d="M0 34L4 12L-4 12Z"/>
+                      <path d="M-34 0L-12 4L-12 -4Z"/>
+                      <path d="M34 0L12 4L12 -4Z"/>
+                      <path d="M-24 -24L-6 -10L-10 -6Z"/>
+                      <path d="M24 24L6 10L10 6Z"/>
+                      <path d="M24 -24L6 -10L10 -6Z" transform="scale(1, -1)"/>
+                      <path d="M-24 24L-6 10L-10 6Z" transform="scale(1, -1)"/>
+                    </g>
+                  </svg>
+                </div>
+                <span class="app-label">Claude</span>
+              </div>
+            </div>
+
+            <!-- Subtle Micro Footer -->
+            <div class="d3-footer">
+              <span>5 ՀԱՎԵԼՎԱԾ</span>
+              <span>ՏՈՂՈՒՄ՝ 8</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==========================================
+           CONCEPT 4: Stealth Titanium (MacBook Pro Space Black)
+           ========================================== -->
+      <div class="design-card" id="card-d4">
+        <div class="design-meta">
+          <div class="design-meta-left">
+            <div class="design-num">4</div>
+            <div>
+              <div class="design-title">Stealth Titanium (Space Black Studio)</div>
+              <div class="design-desc">Մուգ մատային տիտան, recessed (ներս ընկած) որոնման դաշտ, ինդուստրիալ մաքուր կոճակներ և մոնոսփեյս ֆուտեր:</div>
+            </div>
+          </div>
+          <div class="design-pill-tag">Pro Dark Mode</div>
+        </div>
+
+        <div class="dock-stage">
+          <!-- Dock 4 -->
+          <div class="dock-d4" id="dock4">
+            <!-- Header -->
+            <div class="d4-header">
+              <div class="d4-search-box">
+                <svg viewBox="0 0 24 24"><path d="M10 4a6 6 0 100 12 6 6 0 000-12zm-8 6a8 8 0 1114.32 4.906l5.387 5.387a1 1 0 01-1.414 1.414l-5.387-5.387A8 8 0 012 10z"/></svg>
+                <input type="text" placeholder="Որոնել հավելված..." oninput="handleSearch(this.value)">
+              </div>
+              <div class="d4-btn-group">
+                <button class="d4-btn" title="Ավելացնել" onclick="showToast('Ավելացնել հավելված')">
+                  <svg viewBox="0 0 24 24"><path d="M19 11h-6V5a1 1 0 00-2 0v6H5a1 1 0 000 2h6v6a1 1 0 002 0v-6h6a1 1 0 000-2z"/></svg>
+                </button>
+                <button class="d4-btn" title="Վերադասավորել" onclick="toggleJiggle()">
+                  <svg viewBox="0 0 24 24"><path d="M12 2l3 3h-2v4h4V7l3 3-3 3v-2h-4v4h2l-3 3-3-3h2v-4H7v2l-3-3 3-3v2h4V5H9l3-3z"/></svg>
+                </button>
+                <button class="d4-btn" title="Կարգավորումներ" onclick="showToast('Կարգավորումներ')">
+                  <svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 100-6 3 3 0 000 6zm8.94-2.5a8.03 8.03 0 000-1l2.12-1.65a.5.5 0 00.12-.64l-2.01-3.48a.5.5 0 00-.61-.22l-2.49 1a7.96 7.96 0 00-1.73-1l-.38-2.65A.5.5 0 0015.46 2h-4.02a.5.5 0 00-.49.42l-.38 2.65c-.62.26-1.2.6-1.73 1l-2.49-1a.5.5 0 00-.61.22L3.73 8.71a.5.5 0 00.12.64L5.97 11a8.03 8.03 0 000 1l-2.12 1.65a.5.5 0 00-.12.64l2.01 3.48c.15.25.44.35.61.22l2.49-1c.53.4 1.11.74 1.73 1l.38 2.65c.04.24.25.42.49.42h4.02c.24 0 .45-.18.49-.42l.38-2.65c.62-.26 1.2-.6 1.73-1l2.49 1c.2.08.46.03.61-.22l2.01-3.48a.5.5 0 00-.12-.64L19.94 12.5z"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Apps Container with recessed surface -->
+            <div class="d4-apps-row">
+              <div class="app-icon-wrap" onclick="launchApp('SwitchBar')">
+                <div class="app-icon-squircle icon-switchbar">
+                  <svg width="28" height="28" viewBox="0 0 40 40" fill="none">
+                    <rect x="8" y="10" width="24" height="12" rx="6" fill="#0284c7"/>
+                    <circle cx="26" cy="16" r="4.5" fill="#ffffff"/>
+                    <rect x="8" y="24" width="24" height="6" rx="3" fill="#222734"/>
+                    <circle cx="12" cy="27" r="2" fill="#525d73"/>
+                  </svg>
+                </div>
+                <span class="app-label">SwitchBar</span>
+                <span class="running-dot"></span>
+              </div>
+
+              <div class="app-icon-wrap" onclick="launchApp('Google Chrome')">
+                <div class="app-icon-squircle icon-chrome">
+                  <svg width="34" height="34" viewBox="0 0 100 100">
+                    <circle cx="50" cy="50" r="48" fill="#fff"/>
+                    <path d="M50 50L75 6.7A50 50 0 005.4 30.6L31 75l19-25z" fill="#ea4335"/>
+                    <path d="M50 50l-19 25A50 50 0 0094.6 69.4L69 25 50 50z" fill="#fbbc05"/>
+                    <path d="M50 50l19-25A50 50 0 005.4 30.6L24.4 63.4 50 50z" fill="#34a853"/>
+                    <circle cx="50" cy="50" r="21" fill="#fff"/>
+                    <circle cx="50" cy="50" r="17" fill="#1a73e8"/>
+                  </svg>
+                </div>
+                <span class="app-label">Google Chro…</span>
+              </div>
+
+              <div class="app-icon-wrap" onclick="launchApp('AndroidHub')">
+                <div class="app-icon-squircle icon-androidhub">
+                  <svg width="30" height="30" viewBox="0 0 100 100">
+                    <path d="M25 45a25 25 0 0150 0v10H25V45z" fill="#38bdf8"/>
+                    <circle cx="38" cy="40" r="3.5" fill="#09121d"/>
+                    <circle cx="62" cy="40" r="3.5" fill="#09121d"/>
+                    <line x1="33" y1="26" x2="26" y2="18" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+                    <line x1="67" y1="26" x2="74" y2="18" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+                    <rect x="25" y="60" width="50" height="20" rx="4" fill="#0284c7"/>
+                    <circle cx="50" cy="70" r="5" fill="#38bdf8"/>
+                  </svg>
+                </div>
+                <span class="app-label">AndroidHub</span>
+                <span class="running-dot"></span>
+              </div>
+
+              <div class="app-icon-wrap" onclick="launchApp('News Hunter')">
+                <div class="app-icon-squircle icon-newshunter">
+                  <svg width="32" height="32" viewBox="0 0 100 100">
+                    <path d="M22 75V25l24 35V25h8v50L30 40v35h-8z" fill="#ffffff"/>
+                    <path d="M58 25h8v20h12V25h8v50h-8V53H66v22h-8V25z" fill="#38bdf8"/>
+                  </svg>
+                </div>
+                <span class="app-label">News Hunter</span>
+              </div>
+
+              <div class="app-icon-wrap" onclick="launchApp('Claude')">
+                <div class="app-icon-squircle icon-claude">
+                  <svg width="32" height="32" viewBox="0 0 100 100" fill="#ffffff">
+                    <g transform="translate(50,50)">
+                      <circle cx="0" cy="0" r="5"/>
+                      <path d="M0 -34L4 -12L-4 -12Z"/>
+                      <path d="M0 34L4 12L-4 12Z"/>
+                      <path d="M-34 0L-12 4L-12 -4Z"/>
+                      <path d="M34 0L12 4L12 -4Z"/>
+                      <path d="M-24 -24L-6 -10L-10 -6Z"/>
+                      <path d="M24 24L6 10L10 6Z"/>
+                      <path d="M24 -24L6 -10L10 -6Z" transform="scale(1, -1)"/>
+                      <path d="M-24 24L-6 10L-10 6Z" transform="scale(1, -1)"/>
+                    </g>
+                  </svg>
+                </div>
+                <span class="app-label">Claude</span>
+              </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="d4-footer">
+              <span>● 5 APPS LOADED</span>
+              <div class="d4-stepper">
+                <span>ROW:</span>
+                <button class="d4-stepper-btn" onclick="adjustRows(-1)">-</button>
+                <span style="color:#fff;" class="row-count-display">8</span>
+                <button class="d4-stepper-btn" onclick="adjustRows(1)">+</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==========================================
+           CONCEPT 5: Vision Zen (VisionOS Organic Glass)
+           ========================================== -->
+      <div class="design-card" id="card-d5">
+        <div class="design-meta">
+          <div class="design-meta-left">
+            <div class="design-num">5</div>
+            <div>
+              <div class="design-title">Vision Zen (Apple VisionOS Organic Float)</div>
+              <div class="design-desc">Գեր-նուրբ 28px կորեր, սպեկուլյար լուսային շողքեր, փափուկ պիլլ-կոնտեյներներ և թեթև ռեֆլեքսիա:</div>
+            </div>
+          </div>
+          <div class="design-pill-tag">VisionOS ոճ</div>
+        </div>
+
+        <div class="dock-stage">
+          <!-- Dock 5 -->
+          <div class="dock-d5" id="dock5">
+            <!-- Top Cluster -->
+            <div class="d5-top-cluster">
+              <div class="d5-search-pill">
+                <svg viewBox="0 0 24 24"><path d="M10 4a6 6 0 100 12 6 6 0 000-12zm-8 6a8 8 0 1114.32 4.906l5.387 5.387a1 1 0 01-1.414 1.414l-5.387-5.387A8 8 0 012 10z"/></svg>
+                <input type="text" placeholder="Որոնել հավելված..." oninput="handleSearch(this.value)">
+              </div>
+              <div class="d5-capsule-actions">
+                <button class="d5-btn" title="Ավելացնել" onclick="showToast('Ավելացնել հավելված')">
+                  <svg viewBox="0 0 24 24"><path d="M19 11h-6V5a1 1 0 00-2 0v6H5a1 1 0 000 2h6v6a1 1 0 002 0v-6h6a1 1 0 000-2z"/></svg>
+                </button>
+                <button class="d5-btn" title="Վերադասավորել" onclick="toggleJiggle()">
+                  <svg viewBox="0 0 24 24"><path d="M12 2l3 3h-2v4h4V7l3 3-3 3v-2h-4v4h2l-3 3-3-3h2v-4H7v2l-3-3 3-3v2h4V5H9l3-3z"/></svg>
+                </button>
+                <button class="d5-btn" title="Կարգավորումներ" onclick="showToast('Կարգավորումներ')">
+                  <svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 100-6 3 3 0 000 6zm8.94-2.5a8.03 8.03 0 000-1l2.12-1.65a.5.5 0 00.12-.64l-2.01-3.48a.5.5 0 00-.61-.22l-2.49 1a7.96 7.96 0 00-1.73-1l-.38-2.65A.5.5 0 0015.46 2h-4.02a.5.5 0 00-.49.42l-.38 2.65c-.62.26-1.2.6-1.73 1l-2.49-1a.5.5 0 00-.61.22L3.73 8.71a.5.5 0 00.12.64L5.97 11a8.03 8.03 0 000 1l-2.12 1.65a.5.5 0 00-.12.64l2.01 3.48c.15.25.44.35.61.22l2.49-1c.53.4 1.11.74 1.73 1l.38 2.65c.04.24.25.42.49.42h4.02c.24 0 .45-.18.49-.42l.38-2.65c.62-.26 1.2-.6 1.73-1l2.49 1c.2.08.46.03.61-.22l2.01-3.48a.5.5 0 00-.12-.64L19.94 12.5z"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Apps Shelf -->
+            <div class="d5-apps-shelf">
+              <div class="app-icon-wrap" onclick="launchApp('SwitchBar')">
+                <div class="app-icon-squircle icon-switchbar">
+                  <svg width="28" height="28" viewBox="0 0 40 40" fill="none">
+                    <rect x="8" y="10" width="24" height="12" rx="6" fill="#0284c7"/>
+                    <circle cx="26" cy="16" r="4.5" fill="#ffffff"/>
+                    <rect x="8" y="24" width="24" height="6" rx="3" fill="#222734"/>
+                    <circle cx="12" cy="27" r="2" fill="#525d73"/>
+                  </svg>
+                </div>
+                <span class="app-label">SwitchBar</span>
+                <span class="running-dot"></span>
+              </div>
+
+              <div class="app-icon-wrap" onclick="launchApp('Google Chrome')">
+                <div class="app-icon-squircle icon-chrome">
+                  <svg width="34" height="34" viewBox="0 0 100 100">
+                    <circle cx="50" cy="50" r="48" fill="#fff"/>
+                    <path d="M50 50L75 6.7A50 50 0 005.4 30.6L31 75l19-25z" fill="#ea4335"/>
+                    <path d="M50 50l-19 25A50 50 0 0094.6 69.4L69 25 50 50z" fill="#fbbc05"/>
+                    <path d="M50 50l19-25A50 50 0 005.4 30.6L24.4 63.4 50 50z" fill="#34a853"/>
+                    <circle cx="50" cy="50" r="21" fill="#fff"/>
+                    <circle cx="50" cy="50" r="17" fill="#1a73e8"/>
+                  </svg>
+                </div>
+                <span class="app-label">Google Chro…</span>
+              </div>
+
+              <div class="app-icon-wrap" onclick="launchApp('AndroidHub')">
+                <div class="app-icon-squircle icon-androidhub">
+                  <svg width="30" height="30" viewBox="0 0 100 100">
+                    <path d="M25 45a25 25 0 0150 0v10H25V45z" fill="#38bdf8"/>
+                    <circle cx="38" cy="40" r="3.5" fill="#09121d"/>
+                    <circle cx="62" cy="40" r="3.5" fill="#09121d"/>
+                    <line x1="33" y1="26" x2="26" y2="18" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+                    <line x1="67" y1="26" x2="74" y2="18" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+                    <rect x="25" y="60" width="50" height="20" rx="4" fill="#0284c7"/>
+                    <circle cx="50" cy="70" r="5" fill="#38bdf8"/>
+                  </svg>
+                </div>
+                <span class="app-label">AndroidHub</span>
+                <span class="running-dot"></span>
+              </div>
+
+              <div class="app-icon-wrap" onclick="launchApp('News Hunter')">
+                <div class="app-icon-squircle icon-newshunter">
+                  <svg width="32" height="32" viewBox="0 0 100 100">
+                    <path d="M22 75V25l24 35V25h8v50L30 40v35h-8z" fill="#ffffff"/>
+                    <path d="M58 25h8v20h12V25h8v50h-8V53H66v22h-8V25z" fill="#38bdf8"/>
+                  </svg>
+                </div>
+                <span class="app-label">News Hunter</span>
+              </div>
+
+              <div class="app-icon-wrap" onclick="launchApp('Claude')">
+                <div class="app-icon-squircle icon-claude">
+                  <svg width="32" height="32" viewBox="0 0 100 100" fill="#ffffff">
+                    <g transform="translate(50,50)">
+                      <circle cx="0" cy="0" r="5"/>
+                      <path d="M0 -34L4 -12L-4 -12Z"/>
+                      <path d="M0 34L4 12L-4 12Z"/>
+                      <path d="M-34 0L-12 4L-12 -4Z"/>
+                      <path d="M34 0L12 4L12 -4Z"/>
+                      <path d="M-24 -24L-6 -10L-10 -6Z"/>
+                      <path d="M24 24L6 10L10 6Z"/>
+                      <path d="M24 -24L6 -10L10 -6Z" transform="scale(1, -1)"/>
+                      <path d="M-24 24L-6 10L-10 6Z" transform="scale(1, -1)"/>
+                    </g>
+                  </svg>
+                </div>
+                <span class="app-label">Claude</span>
+              </div>
+
+              <div class="d5-shelf-floor"></div>
+            </div>
+
+            <!-- Footer -->
+            <div class="d5-footer">
+              <span class="d5-pill-counter">5 հավելված</span>
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <span>Տողում՝</span>
+                <span class="d5-pill-counter row-count-display">8</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Comparison Summary Section -->
+    <div class="comparison-section">
+      <h2>5 Դիզայնների Համեմատական Առանձնահատկությունները</h2>
+      <p>Ընտրեք այն տարբերակը, որն առավելագույնս համապատասխանում է ձեր ճաշակին:</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th># Տարբերակ</th>
+              <th>Անվանում</th>
+              <th>Որոնման Լուծում</th>
+              <th>Կառավարման Կոճակներ</th>
+              <th>Էսթետիկա</th>
+              <th>Առավելություն</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1</strong></td>
+              <td>Liquid Glass Minimal</td>
+              <td>Լայնաֆորմատ թափանցիկ Capsule</td>
+              <td>Առանձին ապակյա քառակուսի կոճակներ</td>
+              <td>macOS Sonoma / Tahoe</td>
+              <td><span class="badge-feat">Հավասարակշռված & Մաքուր</span></td>
+            </tr>
+            <tr>
+              <td><strong>2</strong></td>
+              <td>Spotlight Island</td>
+              <td>Raycast-ոճ կենտրոնական կապսուլա + ⌘K</td>
+              <td>Ներկառուցված որոնման տողի աջ եզրին</td>
+              <td>Dynamic Island / Spotlight</td>
+              <td><span class="badge-feat">Զրոյական ավելորդություն</span></td>
+            </tr>
+            <tr>
+              <td><strong>3</strong></td>
+              <td>Ultra-Pill Minimal</td>
+              <td>Կոմպակտ ընդարձակվող պիլլ</td>
+              <td>Մինի-շրջանակներ աջ կողմում</td>
+              <td>Floating Minimal Bar</td>
+              <td><span class="badge-feat">Ամենացածր բարձրությունը</span></td>
+            </tr>
+            <tr>
+              <td><strong>4</strong></td>
+              <td>Stealth Titanium</td>
+              <td>Recessed մուգ ներս ընկած սլոթ</td>
+              <td>Միավորված մատային բլոկ</td>
+              <td>Space Black / Studio Pro</td>
+              <td><span class="badge-feat">Պրոֆեսիոնալ Մուգ ռեժիմ</span></td>
+            </tr>
+            <tr>
+              <td><strong>5</strong></td>
+              <td>Vision Zen</td>
+              <td>Փափուկ կլորացված visionOS պիլլ</td>
+              <td>Օրգանական ապակե կապսուլա</td>
+              <td>Apple VisionOS Organic</td>
+              <td><span class="badge-feat">Պրեմիում ապակե շողքեր</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- Interactive Toast Notification -->
+  <div id="toast" class="click-toast">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="#38bdf8"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+    <span id="toast-text">Հավելվածը մեկնարկեց</span>
+  </div>
+
+  <script>
+    let currentRowCount = 8;
+    let isJiggling = false;
+
+    // Background switcher
+    function setWallpaper(className, btn) {
+      document.body.className = className;
+      document.querySelectorAll('.toolbar .pill-group:first-of-type .pill-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    // Filter view (show all or single design)
+    function filterView(viewId, btn) {
+      document.querySelectorAll('.toolbar .pill-group:last-of-type .pill-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      const cards = document.querySelectorAll('.design-card');
+      if (viewId === 'all') {
+        cards.forEach(card => card.style.display = 'flex');
+      } else {
+        cards.forEach(card => {
+          if (card.id === 'card-' + viewId) {
+            card.style.display = 'flex';
+          } else {
+            card.style.display = 'none';
+          }
+        });
+      }
+    }
+
+    // Launch app interactive simulation
+    function launchApp(name) {
+      showToast('Մեկնարկվում է «' + name + '»...');
+    }
+
+    // Stepper adjust rows
+    function adjustRows(delta) {
+      currentRowCount = Math.max(3, Math.min(12, currentRowCount + delta));
+      document.querySelectorAll('.row-count-display').forEach(el => {
+        el.textContent = currentRowCount;
+      });
+      showToast('Տողում հավելվածների քանակ՝ ' + currentRowCount);
+    }
+
+    // Interactive Search Filtering
+    function handleSearch(query) {
+      const q = query.trim().toLowerCase();
+      document.querySelectorAll('.app-icon-wrap, .d2-tile').forEach(tile => {
+        const label = tile.querySelector('.app-label');
+        if (!label) return;
+        const text = label.textContent.toLowerCase();
+        if (q === '' || text.includes(q)) {
+          tile.style.opacity = '1';
+          tile.style.filter = 'none';
+          tile.style.pointerEvents = 'auto';
+        } else {
+          tile.style.opacity = '0.2';
+          tile.style.filter = 'grayscale(100%)';
+          tile.style.pointerEvents = 'none';
+        }
+      });
+    }
+
+    // Toggle Reorder / Jiggle mode
+    function toggleJiggle() {
+      isJiggling = !isJiggling;
+      document.querySelectorAll('.app-icon-wrap, .d2-tile').forEach(el => {
+        if (isJiggling) {
+          el.classList.add('jiggle');
+        } else {
+          el.classList.remove('jiggle');
+        }
+      });
+      showToast(isJiggling ? 'Խմբագրման / Տեղափոխման ռեժիմ' : 'Կարգավորումն ավարտվեց');
+    }
+
+    // Toast notification
+    let toastTimeout;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const text = document.getElementById('toast-text');
+      text.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 2000);
+    }
+  </script>
+</body>
+</html>

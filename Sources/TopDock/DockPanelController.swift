@@ -170,12 +170,12 @@ public final class DockPanelController: NSObject, NSWindowDelegate {
         let minDockWidth: CGFloat = 460
         let actualWidth = max(minDockWidth, min(gridContentWidth, screenFrame.width - 40))
 
-        // Calculate height based on rows of apps
+        // Calculate height based on rows of apps (Concept 3: Ultra-Pill Minimal Compact Height)
         let itemsCount = max(1, config.items.count)
         let rows = Int(ceil(Double(itemsCount) / Double(max(1, config.maxAppsPerRow))))
-        let rowHeight = config.iconSize + 28
-        let minHeight: CGFloat = 210
-        let estimatedHeight = min(560, max(minHeight, CGFloat(92 + (rows * Int(rowHeight)))))
+        let rowHeight = config.iconSize + 26
+        let minHeight: CGFloat = 185
+        let estimatedHeight = min(560, max(minHeight, CGFloat(80 + (rows * Int(rowHeight)))))
 
         // Anchor below menu bar
         let topY = screenFrame.maxY - 6

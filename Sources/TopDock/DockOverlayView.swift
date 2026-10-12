@@ -47,10 +47,10 @@ public struct DockOverlayView: View {
         ZStack {
             // Ultra-Transparent Frosted Glass Blur Base
             VisualEffectView(material: config.glassStyle.nsMaterial, blendingMode: .behindWindow)
-                .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
 
             // Minimalist Subtle Translucent Gradient
-            RoundedRectangle(cornerRadius: 20, style: .continuous)
+            RoundedRectangle(cornerRadius: 24, style: .continuous)
                 .fill(
                     LinearGradient(
                         colors: [
@@ -64,7 +64,7 @@ public struct DockOverlayView: View {
                 )
 
             // Minimalist Hairline Specular Border
-            RoundedRectangle(cornerRadius: 20, style: .continuous)
+            RoundedRectangle(cornerRadius: 24, style: .continuous)
                 .strokeBorder(
                     LinearGradient(
                         colors: [
@@ -79,118 +79,60 @@ public struct DockOverlayView: View {
                 )
 
             VStack(spacing: 8) {
-                // Top Control & Search Bar
-                HStack(spacing: 8) {
-                    // Logo / Title (fixedSize ensures it is never squished or clipped)
-                    HStack(spacing: 5) {
-                        Image(systemName: "dock.rectangle")
-                            .font(.system(size: 12, weight: .semibold))
-                            .foregroundStyle(
-                                LinearGradient(
-                                    colors: [Color.cyan, Color.purple.opacity(0.8)],
-                                    startPoint: .topLeading,
-                                    endPoint: .bottomTrailing
-                                )
-                            )
-                        Text("TopDock")
-                            .font(.system(size: 12, weight: .bold, design: .rounded))
-                            .foregroundColor(.white.opacity(0.9))
-                    }
-                    .fixedSize()
-                    .padding(.leading, 2)
+                // Top Control & Search Bar (Concept 3: Ultra-Pill Minimal)
+                HStack(spacing: 10) {
+                    // Search Pill (Left side, compact & expandable)
+                    HStack(spacing: 6) {
+                        Image(systemName: "magnifyingglass")
+                            .font(.system(size: 10.5, weight: .medium))
+                            .foregroundColor(searchManager.searchQuery.isEmpty ? .white.opacity(0.45) : .cyan)
 
-                    // Running Filter Toggle Pill (shown only when not searching)
-                    if searchManager.searchQuery.isEmpty {
-                        Button(action: {
-                            withAnimation(.easeInOut(duration: 0.18)) {
-                                uiState.filterRunningOnly.toggle()
+                        TextField("Որոնել հավելված...", text: $searchManager.searchQuery)
+                            .textFieldStyle(.plain)
+                            .font(.system(size: 11))
+                            .foregroundColor(.white)
+                            .onSubmit {
+                                addFirstSearchResult()
                             }
-                        }) {
-                            HStack(spacing: 4) {
-                                Circle()
-                                    .fill(runningCount > 0 ? Color.cyan : Color.white.opacity(0.3))
-                                    .frame(width: 4.5, height: 4.5)
-                                Text(uiState.filterRunningOnly ? "Ակտիվ (\(runningCount))" : "Բոլորը (\(config.items.count))")
-                                    .font(.system(size: 10, weight: .medium))
+
+                        if !searchManager.searchQuery.isEmpty {
+                            Button(action: {
+                                withAnimation(.easeOut(duration: 0.15)) {
+                                    searchManager.searchQuery = ""
+                                }
+                            }) {
+                                Image(systemName: "xmark.circle.fill")
+                                    .font(.system(size: 10))
+                                    .foregroundColor(.white.opacity(0.55))
                             }
-                            .padding(.horizontal, 7)
-                            .padding(.vertical, 4)
-                            .background(
+                            .buttonStyle(.plain)
+                        }
+                    }
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 5)
+                    .background(
+                        Capsule()
+                            .fill(searchManager.searchQuery.isEmpty ? Color.white.opacity(0.06) : Color.white.opacity(0.10))
+                            .overlay(
                                 Capsule()
-                                    .fill(uiState.filterRunningOnly ? Color.cyan.opacity(0.20) : Color.white.opacity(0.05))
-                                    .overlay(Capsule().stroke(uiState.filterRunningOnly ? Color.cyan.opacity(0.35) : Color.white.opacity(0.08), lineWidth: 0.5))
+                                    .stroke(searchManager.searchQuery.isEmpty ? Color.white.opacity(0.08) : Color.cyan.opacity(0.45), lineWidth: 0.5)
                             )
-                            .foregroundColor(.white.opacity(0.85))
-                        }
-                        .buttonStyle(.plain)
-                        .fixedSize()
-                        .help("Զտել ըստ աշխատող հավելվածների")
-                    }
+                    )
 
-                    // Quick App Search Input
-                    ZStack(alignment: .leading) {
-                        if searchManager.searchQuery.isEmpty {
-                            Text("Որոնել հավելված...")
-                                .font(.system(size: 11))
-                                .foregroundColor(.white.opacity(0.40))
-                                .padding(.leading, 24)
-                                .allowsHitTesting(false)
-                        }
+                    Spacer(minLength: 8)
 
-                        HStack(spacing: 5) {
-                            Image(systemName: "magnifyingglass")
-                                .font(.system(size: 10, weight: .medium))
-                                .foregroundColor(searchManager.searchQuery.isEmpty ? .white.opacity(0.50) : .cyan)
-
-                            TextField("", text: $searchManager.searchQuery)
-                                .textFieldStyle(.plain)
-                                .font(.system(size: 11))
-                                .foregroundColor(.white)
-                                .frame(maxWidth: .infinity)
-                                .onSubmit {
-                                    addFirstSearchResult()
-                                }
-
-                            if !searchManager.searchQuery.isEmpty {
-                                Button(action: {
-                                    withAnimation(.easeOut(duration: 0.15)) {
-                                        searchManager.searchQuery = ""
-                                    }
-                                }) {
-                                    Image(systemName: "xmark.circle.fill")
-                                        .font(.system(size: 11))
-                                        .foregroundColor(.white.opacity(0.55))
-                                }
-                                .buttonStyle(.plain)
-                            }
-                        }
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 4.5)
-                        .background(
-                            RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                .fill(searchManager.searchQuery.isEmpty ? Color.white.opacity(0.06) : Color.white.opacity(0.10))
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                        .stroke(searchManager.searchQuery.isEmpty ? Color.white.opacity(0.08) : Color.cyan.opacity(0.4), lineWidth: 0.5)
-                                )
-                        )
-                    }
-
-                    // Top Action Buttons
+                    // Minimalist Circular Action Buttons (Concept 3)
                     HStack(spacing: 6) {
                         // Add Custom File From Finder Button
                         Button(action: selectCustomAppFromFinder) {
                             Image(systemName: "plus")
-                                .font(.system(size: 11, weight: .semibold))
-                                .foregroundColor(.white.opacity(0.8))
-                                .frame(width: 22, height: 22)
+                                .font(.system(size: 10.5, weight: .semibold))
+                                .foregroundColor(.white.opacity(0.85))
+                                .frame(width: 24, height: 24)
                                 .background(
-                                    RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                    Circle()
                                         .fill(Color.white.opacity(0.06))
-                                        .overlay(
-                                            RoundedRectangle(cornerRadius: 6, style: .continuous)
-                                                .stroke(Color.white.opacity(0.08), lineWidth: 0.5)
-                                        )
+                                        .overlay(Circle().stroke(Color.white.opacity(0.08), lineWidth: 0.5))
                                 )
                         }
                         .buttonStyle(.plain)
@@ -206,16 +148,13 @@ public struct DockOverlayView: View {
                             }
                         }) {
                             Image(systemName: uiState.isEditMode ? "checkmark" : "arrow.up.and.down.and.arrow.left.and.right")
-                                .font(.system(size: 10, weight: .medium))
-                                .foregroundColor(uiState.isEditMode ? .cyan : .white.opacity(0.8))
-                                .frame(width: 22, height: 22)
+                                .font(.system(size: 9.5, weight: .medium))
+                                .foregroundColor(uiState.isEditMode ? .cyan : .white.opacity(0.85))
+                                .frame(width: 24, height: 24)
                                 .background(
-                                    RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                    Circle()
                                         .fill(uiState.isEditMode ? Color.cyan.opacity(0.2) : Color.white.opacity(0.06))
-                                        .overlay(
-                                            RoundedRectangle(cornerRadius: 6, style: .continuous)
-                                                .stroke(uiState.isEditMode ? Color.cyan.opacity(0.35) : Color.white.opacity(0.08), lineWidth: 0.5)
-                                        )
+                                        .overlay(Circle().stroke(uiState.isEditMode ? Color.cyan.opacity(0.4) : Color.white.opacity(0.08), lineWidth: 0.5))
                                 )
                         }
                         .buttonStyle(.plain)
@@ -225,15 +164,12 @@ public struct DockOverlayView: View {
                         Button(action: onOpenSettings) {
                             Image(systemName: "gearshape.fill")
                                 .font(.system(size: 10))
-                                .foregroundColor(.white.opacity(0.8))
-                                .frame(width: 22, height: 22)
+                                .foregroundColor(.white.opacity(0.85))
+                                .frame(width: 24, height: 24)
                                 .background(
-                                    RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                    Circle()
                                         .fill(Color.white.opacity(0.06))
-                                        .overlay(
-                                            RoundedRectangle(cornerRadius: 6, style: .continuous)
-                                                .stroke(Color.white.opacity(0.08), lineWidth: 0.5)
-                                        )
+                                        .overlay(Circle().stroke(Color.white.opacity(0.08), lineWidth: 0.5))
                                 )
                         }
                         .buttonStyle(.plain)

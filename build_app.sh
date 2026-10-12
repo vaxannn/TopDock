@@ -41,7 +41,7 @@ cat << 'EOF' > "$APP_BUNDLE/Contents/Info.plist"
     <key>LSMinimumSystemVersion</key>
     <string>13.0</string>
     <key>LSUIElement</key>
-    <true/>
+    <false/>
     <key>CFBundleIconFile</key>
     <string>AppIcon</string>
     <key>NSHighResolutionCapable</key>
@@ -55,3 +55,9 @@ EOF
 codesign --force --deep --sign - "$APP_BUNDLE"
 
 echo "✅ TopDock.app built successfully at: $DIR/TopDock.app"
+
+echo "📦 Installing to /Applications/TopDock.app..."
+rm -rf "/Applications/TopDock.app"
+cp -R "$APP_BUNDLE" "/Applications/TopDock.app"
+xattr -cr "/Applications/TopDock.app" || true
+echo "🚀 Installed successfully in /Applications/TopDock.app"

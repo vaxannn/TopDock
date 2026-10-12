@@ -1,6 +1,7 @@
 import SwiftUI
 import Cocoa
 
+// MARK: - Main Settings View (Concept 3: Ultra-Pill Minimal)
 public struct SettingsView: View {
     @ObservedObject var config: DockConfig
     @ObservedObject var searchManager: AppSearchManager
@@ -13,38 +14,141 @@ public struct SettingsView: View {
     }
 
     public var body: some View {
-        NavigationSplitView {
-            List(SettingsTab.allCases, selection: $uiState.selectedTab) { tab in
-                Label(tab.rawValue, systemImage: tab.systemIcon)
-                    .tag(tab)
-            }
-            .listStyle(.sidebar)
-            .navigationSplitViewColumnWidth(min: 170, ideal: 190, max: 230)
-        } detail: {
-            ZStack {
-                VisualEffectView(material: .windowBackground, blendingMode: .behindWindow)
-                    .ignoresSafeArea()
+        ZStack {
+            // Ultra-Transparent Frosted Glass Blur Base
+            VisualEffectView(material: .hudWindow, blendingMode: .behindWindow)
 
-                Group {
-                    switch uiState.selectedTab {
-                    case .pinnedApps:
-                        PinnedAppsSettingsView(config: config, searchManager: searchManager, uiState: uiState)
-                    case .appearance:
-                        AppearanceSettingsView(config: config)
-                    case .behavior:
-                        BehaviorSettingsView(config: config)
-                    case .about:
-                        AboutSettingsView()
+            // Minimalist Subtle Translucent Gradient
+            LinearGradient(
+                colors: [
+                    Color.white.opacity(0.06),
+                    Color.white.opacity(0.01),
+                    Color.black.opacity(0.18)
+                ],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+
+            // Minimalist Hairline Specular Border
+            RoundedRectangle(cornerRadius: 22, style: .continuous)
+                .strokeBorder(
+                    LinearGradient(
+                        colors: [
+                            Color.white.opacity(0.20),
+                            Color.white.opacity(0.06),
+                            Color.white.opacity(0.03)
+                        ],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    ),
+                    lineWidth: 0.75
+                )
+
+            HStack(spacing: 0) {
+                // Left Navigation Rail
+                VStack(alignment: .leading, spacing: 5) {
+                    // Traffic lights area spacing
+                    Color.clear
+                        .frame(height: 42)
+
+                    // Navigation Tabs (Rounded Rectangles matching Dock)
+                    ForEach(SettingsTab.allCases) { tab in
+                        Button(action: {
+                            withAnimation(.spring(response: 0.22, dampingFraction: 0.8)) {
+                                uiState.selectedTab = tab
+                            }
+                        }) {
+                            HStack(spacing: 10) {
+                                Image(systemName: tab.systemIcon)
+                                    .font(.system(size: 12.5, weight: .medium))
+                                    .foregroundColor(uiState.selectedTab == tab ? .cyan : .white.opacity(0.65))
+                                    .frame(width: 18)
+
+                                Text(tab.rawValue)
+                                    .font(.system(size: 12, weight: uiState.selectedTab == tab ? .semibold : .medium))
+                                    .foregroundColor(uiState.selectedTab == tab ? .white : .white.opacity(0.75))
+
+                                Spacer()
+                            }
+                            .padding(.horizontal, 11)
+                            .padding(.vertical, 7)
+                            .background(
+                                RoundedRectangle(cornerRadius: 9, style: .continuous)
+                                    .fill(
+                                        uiState.selectedTab == tab
+                                            ? LinearGradient(
+                                                colors: [Color.cyan.opacity(0.22), Color.blue.opacity(0.12)],
+                                                startPoint: .leading,
+                                                endPoint: .trailing
+                                            )
+                                            : LinearGradient(colors: [Color.white.opacity(0.03), Color.white.opacity(0.01)], startPoint: .top, endPoint: .bottom)
+                                    )
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: 9, style: .continuous)
+                                            .stroke(
+                                                uiState.selectedTab == tab ? Color.cyan.opacity(0.38) : Color.white.opacity(0.04),
+                                                lineWidth: 0.5
+                                            )
+                                    )
+                            )
+                        }
+                        .buttonStyle(.plain)
                     }
+
+                    Spacer()
+
+                    // Subtle Brand footer
+                    HStack(spacing: 5) {
+                        Image(systemName: "dock.rectangle")
+                            .font(.system(size: 9))
+                            .foregroundColor(.cyan.opacity(0.7))
+                        Text("TopDock v1.0")
+                            .font(.system(size: 9.5, weight: .medium))
+                            .foregroundColor(.white.opacity(0.35))
+                    }
+                    .padding(.leading, 12)
+                    .padding(.bottom, 16)
                 }
-                .padding(22)
+                .frame(width: 195)
+                .padding(.horizontal, 10)
+                .background(Color.black.opacity(0.12))
+
+                // Vertical Hairline Divider
+                Rectangle()
+                    .fill(Color.white.opacity(0.06))
+                    .frame(width: 0.75)
+
+                // Right Detail Content Pane
+                VStack(spacing: 0) {
+                    // Window Top Space
+                    Color.clear
+                        .frame(height: 36)
+
+                    Group {
+                        switch uiState.selectedTab {
+                        case .pinnedApps:
+                            PinnedAppsSettingsView(config: config, searchManager: searchManager, uiState: uiState)
+                        case .appearance:
+                            AppearanceSettingsView(config: config)
+                        case .behavior:
+                            BehaviorSettingsView(config: config)
+                        case .about:
+                            AboutSettingsView()
+                        }
+                    }
+                    .padding(.horizontal, 24)
+                    .padding(.bottom, 20)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
-        .frame(minWidth: 700, idealWidth: 760, minHeight: 500, idealHeight: 540)
+        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .ignoresSafeArea()
+        .frame(minWidth: 740, idealWidth: 780, minHeight: 520, idealHeight: 540)
     }
 }
 
-// MARK: - 1. Pinned Apps Management View
+// MARK: - 1. Pinned Apps Management View (Concept 3)
 struct PinnedAppsSettingsView: View {
     @ObservedObject var config: DockConfig
     @ObservedObject var searchManager: AppSearchManager
@@ -53,105 +157,146 @@ struct PinnedAppsSettingsView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             // Header
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 3) {
                 Text("Դոկի հավելվածների կառավարում")
-                    .font(.title2.bold())
+                    .font(.system(size: 16, weight: .bold, design: .rounded))
+                    .foregroundColor(.white)
                 Text("Կարող եք ավելացնել կամ հեռացնել շորթքաթները (սրանով macOS-ից հավելվածը չի ջնջվում, այլ միայն հանվում է TopDock-ից):")
-                    .font(.subheadline)
-                    .foregroundColor(.secondary)
+                    .font(.system(size: 11))
+                    .foregroundColor(.white.opacity(0.55))
             }
 
-            // Quick Search Add Box
+            // Quick Search Add Box & Finder Button (Rounded Rectangles matching Dock)
             HStack(spacing: 8) {
-                Image(systemName: "magnifyingglass")
-                    .foregroundColor(.secondary)
-                TextField("Փնտրել և ավելացնել հավելված (օրինակ՝ Telegram, Safari, Xcode)...", text: $uiState.newAppSearchText)
-                    .textFieldStyle(.roundedBorder)
-                    .onSubmit {
-                        let matches = searchManager.searchApps(matching: uiState.newAppSearchText)
-                        if let first = matches.first {
-                            config.addItem(DockItem(name: first.name, bundleIdentifier: first.bundleIdentifier, path: first.path))
-                            uiState.newAppSearchText = ""
+                // Search Box
+                HStack(spacing: 7) {
+                    Image(systemName: "magnifyingglass")
+                        .font(.system(size: 11))
+                        .foregroundColor(uiState.newAppSearchText.isEmpty ? .white.opacity(0.4) : .cyan)
+
+                    TextField("Փնտրել և ավելացնել հավելված (օրինակ՝ Telegram, Safari, Chrome)...", text: $uiState.newAppSearchText)
+                        .textFieldStyle(.plain)
+                        .font(.system(size: 11.5))
+                        .foregroundColor(.white)
+                        .onSubmit {
+                            let matches = searchManager.searchApps(matching: uiState.newAppSearchText)
+                            if let first = matches.first {
+                                config.addItem(DockItem(name: first.name, bundleIdentifier: first.bundleIdentifier, path: first.path))
+                                uiState.newAppSearchText = ""
+                            }
                         }
-                    }
 
-                if !uiState.newAppSearchText.isEmpty {
-                    Button("Մաքրել") {
-                        uiState.newAppSearchText = ""
+                    if !uiState.newAppSearchText.isEmpty {
+                        Button(action: { uiState.newAppSearchText = "" }) {
+                            Image(systemName: "xmark.circle.fill")
+                                .font(.system(size: 11))
+                                .foregroundColor(.white.opacity(0.5))
+                        }
+                        .buttonStyle(.plain)
                     }
                 }
+                .padding(.horizontal, 12)
+                .padding(.vertical, 7)
+                .background(
+                    RoundedRectangle(cornerRadius: 9, style: .continuous)
+                        .fill(Color.white.opacity(0.06))
+                        .overlay(RoundedRectangle(cornerRadius: 9, style: .continuous).stroke(Color.white.opacity(0.08), lineWidth: 0.5))
+                )
 
+                // Select File From Finder Button
                 Button(action: selectCustomAppFromFinder) {
-                    Label("Ընտրել ֆայլ...", systemImage: "folder.badge.plus")
+                    HStack(spacing: 6) {
+                        Image(systemName: "folder.badge.plus")
+                            .font(.system(size: 11.5))
+                        Text("Ընտրել ֆայլ...")
+                            .font(.system(size: 11, weight: .medium))
+                    }
+                    .padding(.horizontal, 13)
+                    .padding(.vertical, 7)
+                    .background(
+                        RoundedRectangle(cornerRadius: 9, style: .continuous)
+                            .fill(Color.white.opacity(0.08))
+                            .overlay(RoundedRectangle(cornerRadius: 9, style: .continuous).stroke(Color.white.opacity(0.12), lineWidth: 0.5))
+                    )
+                    .foregroundColor(.white.opacity(0.9))
                 }
+                .buttonStyle(.plain)
+                .help("Ավելացնել ցանկացած ֆայլ Finder-ից")
             }
 
-            // Search Results in Settings
+            // Search Results Dropdown in Settings
             if !uiState.newAppSearchText.isEmpty {
                 let filtered = searchManager.searchApps(matching: uiState.newAppSearchText)
 
                 if !filtered.isEmpty {
                     VStack(alignment: .leading, spacing: 6) {
-                        Text("Որոնման արդյունքներ (սեղմեք + կոճակը ավելացնելու համար)՝")
-                            .font(.caption.bold())
-                            .foregroundColor(.accentColor)
+                        Text("Որոնման արդյունքներ (սեղմեք + ավելացնելու համար)՝")
+                            .font(.system(size: 10, weight: .semibold))
+                            .foregroundColor(.cyan)
 
                         ScrollView {
                             LazyVStack(spacing: 4) {
-                                ForEach(filtered.prefix(8)) { app in
+                                ForEach(filtered.prefix(6)) { app in
                                     HStack(spacing: 10) {
                                         Image(nsImage: app.icon)
                                             .resizable()
                                             .aspectRatio(contentMode: .fit)
                                             .frame(width: 24, height: 24)
+                                            .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+
                                         VStack(alignment: .leading, spacing: 1) {
                                             Text(app.name)
-                                                .font(.body)
+                                                .font(.system(size: 11.5, weight: .medium))
+                                                .foregroundColor(.white)
                                             Text(app.path)
-                                                .font(.caption2)
-                                                .foregroundColor(.secondary)
+                                                .font(.system(size: 9.5))
+                                                .foregroundColor(.white.opacity(0.45))
                                                 .lineLimit(1)
                                         }
+
                                         Spacer()
+
                                         Button(action: {
                                             config.addItem(DockItem(name: app.name, bundleIdentifier: app.bundleIdentifier, path: app.path))
                                             uiState.newAppSearchText = ""
                                         }) {
-                                            Label("Ավելացնել", systemImage: "plus")
+                                            Image(systemName: "plus")
+                                                .font(.system(size: 9.5, weight: .bold))
+                                                .frame(width: 22, height: 22)
+                                                .background(Circle().fill(Color.cyan.opacity(0.25)))
+                                                .overlay(Circle().stroke(Color.cyan.opacity(0.5), lineWidth: 0.5))
+                                                .foregroundColor(.cyan)
                                         }
-                                        .buttonStyle(.borderedProminent)
-                                        .controlSize(.small)
+                                        .buttonStyle(.plain)
                                     }
                                     .padding(.horizontal, 10)
-                                    .padding(.vertical, 4)
-                                    .background(Color.primary.opacity(0.04))
-                                    .cornerRadius(6)
+                                    .padding(.vertical, 5)
+                                    .background(
+                                        RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                            .fill(Color.white.opacity(0.04))
+                                    )
                                 }
                             }
                         }
-                        .frame(maxHeight: 140)
+                        .frame(maxHeight: 130)
                     }
                     .padding(8)
-                    .background(Color.primary.opacity(0.03))
-                    .cornerRadius(8)
-                } else {
-                    HStack {
-                        Text("«\(uiState.newAppSearchText)» հարցմամբ հավելված չի գտնվել:")
-                            .font(.caption)
-                            .foregroundColor(.secondary)
-                        Spacer()
-                    }
-                    .padding(8)
+                    .background(
+                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .fill(Color.black.opacity(0.25))
+                            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Color.white.opacity(0.06), lineWidth: 0.5))
+                    )
                 }
             }
 
-            Divider()
-
-            // List of Current Pinned Items
+            // List of Current Pinned Items Header
             HStack {
                 Text("Ընթացիկ կցված հավելվածներ (\(config.items.count))")
-                    .font(.headline)
+                    .font(.system(size: 12.5, weight: .semibold))
+                    .foregroundColor(.white.opacity(0.9))
+
                 Spacer()
+
                 Button("Վերականգնել ստանդարտները") {
                     config.items = [
                         DockItem(name: "Finder", bundleIdentifier: "com.apple.finder", path: "/System/Library/CoreServices/Finder.app"),
@@ -161,83 +306,111 @@ struct PinnedAppsSettingsView: View {
                         DockItem(name: "System Settings", bundleIdentifier: "com.apple.systempreferences", path: "/System/Applications/System Settings.app")
                     ]
                 }
-                .buttonStyle(.link)
+                .font(.system(size: 11, weight: .medium))
+                .buttonStyle(.plain)
+                .foregroundColor(.cyan)
             }
 
+            // Pinned Apps List (Floating Frosted Cards)
             if config.items.isEmpty {
                 VStack(spacing: 8) {
                     Spacer()
                     Image(systemName: "square.dashed")
-                        .font(.system(size: 36))
-                        .foregroundColor(.secondary)
+                        .font(.system(size: 32))
+                        .foregroundColor(.white.opacity(0.3))
                     Text("Ոչ մի հավելված կցված չէ:")
-                        .foregroundColor(.secondary)
+                        .font(.system(size: 11.5))
+                        .foregroundColor(.white.opacity(0.5))
                     Spacer()
                 }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
-                List {
-                    ForEach(Array(config.items.enumerated()), id: \.element.id) { index, item in
-                        HStack(spacing: 12) {
-                            Image(nsImage: item.icon)
-                                .resizable()
-                                .aspectRatio(contentMode: .fit)
-                                .frame(width: 32, height: 32)
+                ScrollView(.vertical, showsIndicators: false) {
+                    LazyVStack(spacing: 6) {
+                        ForEach(Array(config.items.enumerated()), id: \.element.id) { index, item in
+                            HStack(spacing: 12) {
+                                // App Icon
+                                Image(nsImage: item.icon)
+                                    .resizable()
+                                    .aspectRatio(contentMode: .fit)
+                                    .frame(width: 34, height: 34)
+                                    .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                                    .shadow(color: .black.opacity(0.3), radius: 3, y: 2)
 
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(item.name)
-                                    .font(.system(size: 13, weight: .semibold))
-                                Text(item.path)
-                                    .font(.system(size: 10))
-                                    .foregroundColor(.secondary)
-                                    .lineLimit(1)
-                            }
-
-                            Spacer()
-
-                            // Move Up
-                            Button(action: {
-                                if index > 0 {
-                                    config.items.swapAt(index, index - 1)
+                                // App Name & Path
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(item.name)
+                                        .font(.system(size: 12.5, weight: .semibold))
+                                        .foregroundColor(.white)
+                                    Text(item.path)
+                                        .font(.system(size: 10))
+                                        .foregroundColor(.white.opacity(0.45))
+                                        .lineLimit(1)
                                 }
-                            }) {
-                                Image(systemName: "arrow.up")
-                                    .font(.system(size: 11))
-                            }
-                            .buttonStyle(.plain)
-                            .disabled(index == 0)
-                            .help("Տեղափոխել առաջ")
 
-                            // Move Down
-                            Button(action: {
-                                if index < config.items.count - 1 {
-                                    config.items.swapAt(index, index + 1)
-                                }
-                            }) {
-                                Image(systemName: "arrow.down")
-                                    .font(.system(size: 11))
-                            }
-                            .buttonStyle(.plain)
-                            .disabled(index == config.items.count - 1)
-                            .help("Տեղափոխել հետ")
+                                Spacer()
 
-                            // Remove Shortcut Button
-                            Button(action: {
-                                withAnimation {
-                                    config.removeItem(id: item.id)
+                                // Move Up Button
+                                Button(action: {
+                                    if index > 0 {
+                                        config.items.swapAt(index, index - 1)
+                                    }
+                                }) {
+                                    Image(systemName: "arrow.up")
+                                        .font(.system(size: 10, weight: .medium))
+                                        .foregroundColor(.white.opacity(index == 0 ? 0.2 : 0.75))
+                                        .frame(width: 24, height: 24)
+                                        .background(Circle().fill(Color.white.opacity(0.05)))
                                 }
-                            }) {
-                                Image(systemName: "trash")
-                                    .font(.system(size: 12))
-                                    .foregroundColor(.red.opacity(0.85))
+                                .buttonStyle(.plain)
+                                .disabled(index == 0)
+                                .help("Տեղափոխել առաջ")
+
+                                // Move Down Button
+                                Button(action: {
+                                    if index < config.items.count - 1 {
+                                        config.items.swapAt(index, index + 1)
+                                    }
+                                }) {
+                                    Image(systemName: "arrow.down")
+                                        .font(.system(size: 10, weight: .medium))
+                                        .foregroundColor(.white.opacity(index == config.items.count - 1 ? 0.2 : 0.75))
+                                        .frame(width: 24, height: 24)
+                                        .background(Circle().fill(Color.white.opacity(0.05)))
+                                }
+                                .buttonStyle(.plain)
+                                .disabled(index == config.items.count - 1)
+                                .help("Տեղափոխել հետ")
+
+                                // Remove Shortcut Button
+                                Button(action: {
+                                    withAnimation(.easeOut(duration: 0.15)) {
+                                        config.removeItem(id: item.id)
+                                    }
+                                }) {
+                                    Image(systemName: "trash")
+                                        .font(.system(size: 11))
+                                        .foregroundColor(Color.red.opacity(0.85))
+                                        .frame(width: 24, height: 24)
+                                        .background(Circle().fill(Color.red.opacity(0.10)))
+                                }
+                                .buttonStyle(.plain)
+                                .help("Հեռացնել շորթքաթը TopDock-ից")
                             }
-                            .buttonStyle(.plain)
-                            .help("Հեռացնել շորթքաթը TopDock-ից")
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 7)
+                            .background(
+                                RoundedRectangle(cornerRadius: 11, style: .continuous)
+                                    .fill(Color.white.opacity(0.04))
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: 11, style: .continuous)
+                                            .stroke(Color.white.opacity(0.06), lineWidth: 0.5)
+                                    )
+                            )
                         }
-                        .padding(.vertical, 4)
                     }
                 }
-                .listStyle(.inset)
-                .cornerRadius(10)
+                .frame(maxHeight: .infinity)
             }
         }
     }
@@ -260,208 +433,289 @@ struct PinnedAppsSettingsView: View {
     }
 }
 
-// MARK: - 2. Appearance & Dimensions View
+// MARK: - 2. Appearance & Dimensions View (Concept 3)
 struct AppearanceSettingsView: View {
     @ObservedObject var config: DockConfig
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                VStack(alignment: .leading, spacing: 4) {
+        ScrollView(.vertical, showsIndicators: false) {
+            VStack(alignment: .leading, spacing: 16) {
+                // Header
+                VStack(alignment: .leading, spacing: 3) {
                     Text("Արտաքին տեսք և չափսեր")
-                        .font(.title2.bold())
+                        .font(.system(size: 16, weight: .bold, design: .rounded))
+                        .foregroundColor(.white)
                     Text("Կարգավորեք դոկի լայնությունը, իկոնների մեծությունը և տողերի բաշխումը:")
-                        .font(.subheadline)
-                        .foregroundColor(.secondary)
+                        .font(.system(size: 11))
+                        .foregroundColor(.white.opacity(0.55))
                 }
 
-                // Max Apps Per Row
-                GroupBox(label: Label("Հավելվածների քանակ մեկ տողում", systemImage: "rectangle.split.3x1")) {
-                    VStack(alignment: .leading, spacing: 8) {
-                        HStack {
-                            Text("Մաքսիմում հավելվածներ մեկ շարքում՝")
-                            Spacer()
-                            Text("\(config.maxAppsPerRow) հատ")
-                                .bold()
-                        }
-
-                        Slider(
-                            value: Binding(
-                                get: { Double(config.maxAppsPerRow) },
-                                set: { config.maxAppsPerRow = Int($0) }
-                            ),
-                            in: 3...16,
-                            step: 1
-                        )
-
-                        Text("Երբ հավելվածների քանակը գերազանցի այս թիվը, դոկը ավտոմատ կավելացնի հաջորդ տողը:")
-                            .font(.caption)
-                            .foregroundColor(.secondary)
+                // Max Apps Per Row Card
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack {
+                        Image(systemName: "rectangle.split.3x1")
+                            .font(.system(size: 11))
+                            .foregroundColor(.cyan)
+                        Text("Մաքսիմում հավելվածներ մեկ շարքում՝")
+                            .font(.system(size: 12, weight: .medium))
+                            .foregroundColor(.white)
+                        Spacer()
+                        Text("\(config.maxAppsPerRow) հատ")
+                            .font(.system(size: 12, weight: .semibold, design: .monospaced))
+                            .foregroundColor(.cyan)
                     }
-                    .padding(8)
+
+                    Slider(
+                        value: Binding(
+                            get: { Double(config.maxAppsPerRow) },
+                            set: { config.maxAppsPerRow = Int($0) }
+                        ),
+                        in: 3...16,
+                        step: 1
+                    )
+                    .tint(.cyan)
+
+                    Text("Երբ հավելվածների քանակը գերազանցի այս թիվը, դոկը ավտոմատ կավելացնի հաջորդ տողը:")
+                        .font(.system(size: 10))
+                        .foregroundColor(.white.opacity(0.4))
                 }
+                .padding(14)
+                .background(
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .fill(Color.white.opacity(0.04))
+                        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Color.white.opacity(0.06), lineWidth: 0.5))
+                )
 
-                // Dock Width & Scaling
-                GroupBox(label: Label("Դոկի լայնություն և մասշտաբ", systemImage: "arrow.left.and.right.square")) {
-                    VStack(alignment: .leading, spacing: 12) {
-                        Picker("Լայնության ռեժիմ՝", selection: $config.widthMode) {
-                            ForEach(DockWidthMode.allCases, id: \.self) { mode in
-                                Text(mode.rawValue).tag(mode)
-                            }
-                        }
-                        .pickerStyle(.segmented)
-
-                        HStack {
-                            Text("Լայնության չափս (Pixels)՝")
-                            Spacer()
-                            Text("\(Int(config.customWidth)) px")
-                                .bold()
-                        }
-
-                        Slider(value: $config.customWidth, in: 420...1400, step: 20)
-
-                        Text("Կարող եք դոկը լայնացնել կամ նեղացնել՝ համապատասխանեցնելով ձեր էկրանին:")
-                            .font(.caption)
-                            .foregroundColor(.secondary)
+                // Dock Width & Scaling Card
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack {
+                        Image(systemName: "arrow.left.and.right.square")
+                            .font(.system(size: 11))
+                            .foregroundColor(.cyan)
+                        Text("Դոկի լայնության ռեժիմ՝")
+                            .font(.system(size: 12, weight: .medium))
+                            .foregroundColor(.white)
                     }
-                    .padding(8)
-                }
 
-                // Icon Size
-                GroupBox(label: Label("Իկոնների չափս", systemImage: "square.resize")) {
-                    VStack(alignment: .leading, spacing: 8) {
-                        HStack {
-                            Text("Իկոնի չափս՝")
-                            Spacer()
-                            Text("\(Int(config.iconSize)) x \(Int(config.iconSize)) px")
-                                .bold()
-                        }
-
-                        Slider(value: $config.iconSize, in: 36...84, step: 2)
-
-                        HStack(spacing: 16) {
-                            Text("Փոքր (36px)").font(.caption).foregroundColor(.secondary)
-                            Spacer()
-                            Text("Ստանդարտ (54px)").font(.caption).foregroundColor(.secondary)
-                            Spacer()
-                            Text("Մեծ (84px)").font(.caption).foregroundColor(.secondary)
+                    Picker("", selection: $config.widthMode) {
+                        ForEach(DockWidthMode.allCases, id: \.self) { mode in
+                            Text(mode.rawValue).tag(mode)
                         }
                     }
-                    .padding(8)
-                }
+                    .pickerStyle(.segmented)
 
-                // Glass Blur Material
-                GroupBox(label: Label("Liquid Glass Էֆեկտ", systemImage: "sparkles")) {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Picker("Ապակու ոճ՝", selection: $config.glassStyle) {
+                    HStack {
+                        Text("Պատվիրված լայնություն՝")
+                            .font(.system(size: 11.5))
+                            .foregroundColor(.white.opacity(0.7))
+                        Spacer()
+                        Text("\(Int(config.customWidth)) px")
+                            .font(.system(size: 11.5, weight: .semibold, design: .monospaced))
+                            .foregroundColor(.cyan)
+                    }
+
+                    Slider(value: $config.customWidth, in: 420...1400, step: 20)
+                        .tint(.cyan)
+                }
+                .padding(14)
+                .background(
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .fill(Color.white.opacity(0.04))
+                        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Color.white.opacity(0.06), lineWidth: 0.5))
+                )
+
+                // Icon Size Card
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack {
+                        Image(systemName: "square.resize")
+                            .font(.system(size: 11))
+                            .foregroundColor(.cyan)
+                        Text("Իկոնի չափս՝")
+                            .font(.system(size: 12, weight: .medium))
+                            .foregroundColor(.white)
+                        Spacer()
+                        Text("\(Int(config.iconSize)) x \(Int(config.iconSize)) px")
+                            .font(.system(size: 12, weight: .semibold, design: .monospaced))
+                            .foregroundColor(.cyan)
+                    }
+
+                    Slider(value: $config.iconSize, in: 36...84, step: 2)
+                        .tint(.cyan)
+
+                    HStack {
+                        Text("Փոքր (36px)").font(.system(size: 9.5)).foregroundColor(.white.opacity(0.35))
+                        Spacer()
+                        Text("Ստանդարտ (54px)").font(.system(size: 9.5)).foregroundColor(.white.opacity(0.35))
+                        Spacer()
+                        Text("Մեծ (84px)").font(.system(size: 9.5)).foregroundColor(.white.opacity(0.35))
+                    }
+                }
+                .padding(14)
+                .background(
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .fill(Color.white.opacity(0.04))
+                        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Color.white.opacity(0.06), lineWidth: 0.5))
+                )
+
+                // Glass Blur Material Card
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack {
+                        Image(systemName: "sparkles")
+                            .font(.system(size: 11))
+                            .foregroundColor(.cyan)
+                        Text("Liquid Glass Էֆեկտ՝")
+                            .font(.system(size: 12, weight: .medium))
+                            .foregroundColor(.white)
+                        Spacer()
+                        Picker("", selection: $config.glassStyle) {
                             ForEach(GlassMaterialStyle.allCases, id: \.self) { style in
                                 Text(style.rawValue).tag(style)
                             }
                         }
                         .pickerStyle(.menu)
-
-                        Text("macOS Vibrant Liquid Glass շերտ, որը մեղմացնում և լղոզում է հետևի ֆոնը:")
-                            .font(.caption)
-                            .foregroundColor(.secondary)
                     }
-                    .padding(8)
+
+                    Text("macOS Vibrant Liquid Glass շերտ, որը մեղմացնում և լղոզում է հետևի ֆոնը:")
+                        .font(.system(size: 10))
+                        .foregroundColor(.white.opacity(0.4))
                 }
+                .padding(14)
+                .background(
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .fill(Color.white.opacity(0.04))
+                        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Color.white.opacity(0.06), lineWidth: 0.5))
+                )
             }
         }
     }
 }
 
-// MARK: - 3. Behavior View
+// MARK: - 3. Behavior View (Concept 3)
 struct BehaviorSettingsView: View {
     @ObservedObject var config: DockConfig
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 16) {
+            // Header
+            VStack(alignment: .leading, spacing: 3) {
                 Text("Ծրագրի վարքագիծ")
-                    .font(.title2.bold())
+                    .font(.system(size: 16, weight: .bold, design: .rounded))
+                    .foregroundColor(.white)
                 Text("Կառավարեք ինտերակտիվությունը և ֆունկցիաները:")
-                    .font(.subheadline)
-                    .foregroundColor(.secondary)
+                    .font(.system(size: 11))
+                    .foregroundColor(.white.opacity(0.55))
             }
 
-            GroupBox(label: Label("Ավտոմատացում", systemImage: "bolt.fill")) {
-                VStack(alignment: .leading, spacing: 14) {
-                    Toggle("Ավտոմատ փակել դոկը հավելվածը բացելուց հետո", isOn: $config.autoHideOnLaunch)
-                    Toggle("Ցույց տալ ակտիվ/աշխատող հավելվածների լուսավոր կետիկները", isOn: $config.showRunningDots)
-                    Toggle("Միացնել համակարգչի մեկնարկի հետ (Launch at Login)", isOn: $config.launchAtLogin)
-                }
-                .padding(8)
-            }
+            // Automation Card
+            VStack(alignment: .leading, spacing: 12) {
+                Toggle("Ավտոմատ փակել դոկը հավելվածը բացելուց հետո", isOn: $config.autoHideOnLaunch)
+                    .toggleStyle(SwitchToggleStyle(tint: .cyan))
+                    .font(.system(size: 12))
+                    .foregroundColor(.white)
 
-            GroupBox(label: Label("Արագ կանչման եղանակներ", systemImage: "keyboard")) {
-                VStack(alignment: .leading, spacing: 8) {
-                    HStack {
-                        Text("Մենյու բառի կոճակ՝")
-                            .font(.subheadline)
-                        Spacer()
-                        Text("Սեղմեք վերևի ստատուս բառի իկոնը")
-                            .foregroundColor(.secondary)
-                    }
-                    Divider()
-                    HStack {
-                        Text("Ստեղնաշարային շորթքաթ՝")
-                            .font(.subheadline)
-                        Spacer()
-                        Text("⌥ + Space (կամ Menu Bar քլիք)")
-                            .foregroundColor(.secondary)
-                    }
-                }
-                .padding(8)
+                Divider().background(Color.white.opacity(0.06))
+
+                Toggle("Ցույց տալ ակտիվ/աշխատող հավելվածների լուսավոր կետիկները", isOn: $config.showRunningDots)
+                    .toggleStyle(SwitchToggleStyle(tint: .cyan))
+                    .font(.system(size: 12))
+                    .foregroundColor(.white)
+
+                Divider().background(Color.white.opacity(0.06))
+
+                Toggle("Միացնել համակարգչի մեկնարկի հետ (Launch at Login)", isOn: $config.launchAtLogin)
+                    .toggleStyle(SwitchToggleStyle(tint: .cyan))
+                    .font(.system(size: 12))
+                    .foregroundColor(.white)
             }
+            .padding(14)
+            .background(
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .fill(Color.white.opacity(0.04))
+                    .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Color.white.opacity(0.06), lineWidth: 0.5))
+            )
+
+            // Shortcuts Card
+            VStack(alignment: .leading, spacing: 8) {
+                HStack {
+                    Image(systemName: "keyboard")
+                        .font(.system(size: 11))
+                        .foregroundColor(.cyan)
+                    Text("Ստեղնաշարային շորթքաթ՝")
+                        .font(.system(size: 12, weight: .medium))
+                        .foregroundColor(.white)
+                    Spacer()
+                    Text("⌥ + Space")
+                        .font(.system(size: 11, weight: .semibold, design: .monospaced))
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 3)
+                        .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(Color.white.opacity(0.08)))
+                        .foregroundColor(.cyan)
+                }
+
+                Divider().background(Color.white.opacity(0.06))
+
+                HStack {
+                    Image(systemName: "menubar.dock.rectangle")
+                        .font(.system(size: 11))
+                        .foregroundColor(.cyan)
+                    Text("Մենյու բառի կոճակ՝")
+                        .font(.system(size: 12, weight: .medium))
+                        .foregroundColor(.white)
+                    Spacer()
+                    Text("Սեղմեք վերևի ստատուս բառի իկոնը")
+                        .font(.system(size: 11))
+                        .foregroundColor(.white.opacity(0.45))
+                }
+            }
+            .padding(14)
+            .background(
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .fill(Color.white.opacity(0.04))
+                    .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Color.white.opacity(0.06), lineWidth: 0.5))
+            )
 
             Spacer()
         }
     }
 }
 
-// MARK: - 4. About View
+// MARK: - 4. About View (Concept 3)
 struct AboutSettingsView: View {
     var body: some View {
-        VStack(spacing: 16) {
+        VStack(spacing: 14) {
             Spacer()
 
-            if let img = NSImage(named: "AppIcon") ?? NSImage(contentsOfFile: "/Users/vaxan/.gemini/antigravity-ide/scratch/TopDock/Resources/AppIcon.png") {
+            if let iconUrl = Bundle.main.url(forResource: "AppIcon", withExtension: "png") ?? Bundle.main.url(forResource: "AppIcon", withExtension: "icns"),
+               let img = NSImage(contentsOf: iconUrl) {
                 Image(nsImage: img)
                     .resizable()
                     .aspectRatio(contentMode: .fit)
-                    .frame(width: 96, height: 96)
-                    .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-                    .shadow(radius: 8)
+                    .frame(width: 80, height: 80)
+            } else {
+                Image(systemName: "dock.rectangle")
+                    .font(.system(size: 54))
+                    .foregroundStyle(
+                        LinearGradient(colors: [Color.cyan, Color.purple], startPoint: .topLeading, endPoint: .bottomTrailing)
+                    )
             }
 
             Text("TopDock")
-                .font(.system(size: 24, weight: .bold, design: .rounded))
+                .font(.system(size: 20, weight: .bold, design: .rounded))
+                .foregroundColor(.white)
 
             Text("Liquid Glass macOS Top Dock & App Launcher")
-                .font(.subheadline)
-                .foregroundColor(.secondary)
+                .font(.system(size: 12))
+                .foregroundColor(.white.opacity(0.6))
 
-            Text("Տարբերակ 1.0 (Build 1)")
-                .font(.caption)
-                .foregroundColor(.secondary)
-
-            Divider()
-                .frame(maxWidth: 400)
-
-            VStack(alignment: .leading, spacing: 8) {
-                Text("Առաջարկվող այլընտրանքային անվանումներ՝")
-                    .font(.caption.bold())
-                    .foregroundColor(.secondary)
-
-                Text("1. TopDock • 2. GlassDock • 3. AeroDock • 4. DropDock • 5. SkyDock\n6. NovaDock • 7. FloatBar • 8. MenuBarDock • 9. ApexDock • 10. ZenDock")
-                    .font(.system(size: 11))
-                    .foregroundColor(.secondary)
-                    .multilineTextAlignment(.center)
-            }
+            Text("Տարբերակ 1.0 (Concept 3 Ultra-Pill Minimal)")
+                .font(.system(size: 10, design: .monospaced))
+                .foregroundColor(.cyan.opacity(0.8))
+                .padding(.horizontal, 10)
+                .padding(.vertical, 3)
+                .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(Color.cyan.opacity(0.12)))
 
             Spacer()
         }
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
