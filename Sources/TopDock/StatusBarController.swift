@@ -12,10 +12,8 @@ public final class StatusBarController: NSObject {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
 
         if let button = statusItem.button {
-            if let image = NSImage(systemSymbolName: "dock.rectangle", accessibilityDescription: "TopDock") {
-                image.isTemplate = true
-                button.image = image
-            }
+            let image = Self.createTopDockStatusBarImage()
+            button.image = image
             button.action = #selector(statusBarButtonClicked(_:))
             button.target = self
             button.sendAction(on: [.leftMouseUp, .rightMouseUp])
@@ -88,5 +86,43 @@ public final class StatusBarController: NSObject {
 
     @objc private func quitApp() {
         NSApplication.shared.terminate(nil)
+    }
+
+    /// Generates the menu bar icon matching Apple's `dock.rectangle` with the dock shelf located at the TOP.
+    public static func createTopDockStatusBarImage() -> NSImage {
+        if let base = NSImage(systemSymbolName: "dock.rectangle", accessibilityDescription: "TopDock") {
+            let config = NSImage.SymbolConfiguration(pointSize: 15, weight: .regular)
+            let symbol = base.withSymbolConfiguration(config) ?? base
+            let size = symbol.size
+            let inverted = NSImage(size: size, flipped: false) { rect in
+                guard let ctx = NSGraphicsContext.current?.cgContext else { return false }
+                ctx.saveGState()
+                ctx.translateBy(x: 0, y: size.height)
+                ctx.scaleBy(x: 1.0, y: -1.0)
+                symbol.draw(in: rect)
+                ctx.restoreGState()
+                return true
+            }
+            inverted.isTemplate = true
+            return inverted
+        }
+
+        // Fallback custom vector drawing
+        let size = CGSize(width: 20, height: 16)
+        let fallback = NSImage(size: size, flipped: false) { rect in
+            guard let ctx = NSGraphicsContext.current?.cgContext else { return false }
+            ctx.setLineWidth(1.6)
+            ctx.setStrokeColor(NSColor.black.cgColor)
+            ctx.setFillColor(NSColor.black.cgColor)
+            let outer = CGPath(roundedRect: CGRect(x: 1.5, y: 1.5, width: 17, height: 13), cornerWidth: 3.2, cornerHeight: 3.2, transform: nil)
+            ctx.addPath(outer)
+            ctx.strokePath()
+            let dock = CGPath(roundedRect: CGRect(x: 4.2, y: 8.8, width: 11.6, height: 3.2), cornerWidth: 1.0, cornerHeight: 1.0, transform: nil)
+            ctx.addPath(dock)
+            ctx.fillPath()
+            return true
+        }
+        fallback.isTemplate = true
+        return fallback
     }
 }

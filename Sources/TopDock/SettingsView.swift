@@ -100,6 +100,7 @@ public struct SettingsView: View {
                     // Subtle Brand footer
                     HStack(spacing: 5) {
                         Image(systemName: "dock.rectangle")
+                            .scaleEffect(y: -1)
                             .font(.system(size: 9))
                             .foregroundColor(.cyan.opacity(0.7))
                         Text("TopDock v1.0")
@@ -655,7 +656,8 @@ struct BehaviorSettingsView: View {
                 Divider().background(Color.white.opacity(0.06))
 
                 HStack {
-                    Image(systemName: "menubar.dock.rectangle")
+                    Image(systemName: "dock.rectangle")
+                        .scaleEffect(y: -1)
                         .font(.system(size: 11))
                         .foregroundColor(.cyan)
                     Text("Մենյու բառի կոճակ՝")
@@ -693,6 +695,7 @@ struct AboutSettingsView: View {
                     .frame(width: 80, height: 80)
             } else {
                 Image(systemName: "dock.rectangle")
+                    .scaleEffect(y: -1)
                     .font(.system(size: 54))
                     .foregroundStyle(
                         LinearGradient(colors: [Color.cyan, Color.purple], startPoint: .topLeading, endPoint: .bottomTrailing)
