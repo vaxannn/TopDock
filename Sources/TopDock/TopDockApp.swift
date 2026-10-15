@@ -1,8 +1,16 @@
 import Cocoa
 import SwiftUI
 
+@main
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
+    static func main() {
+        let app = NSApplication.shared
+        let delegate = AppDelegate()
+        app.delegate = delegate
+        app.run()
+    }
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         // App starts as regular app when launched
         NSApp.setActivationPolicy(.regular)
@@ -56,19 +64,5 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     @objc private func openSettingsAction() {
         SettingsWindowController.shared.showSettings()
-    }
-}
-
-@main
-struct TopDockApp: App {
-    @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
-
-    var body: some Scene {
-        // WindowGroup with EmptyView ensures no duplicate system Settings scene is registered
-        WindowGroup {
-            EmptyView()
-                .frame(width: 0, height: 0)
-                .hidden()
-        }
     }
 }
