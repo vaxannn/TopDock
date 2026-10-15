@@ -32,6 +32,31 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         DockPanelController.shared.showPanel()
         return true
     }
+
+    // Custom single clean macOS Dock icon menu (prevents duplicate 'Settings' entries)
+    func applicationDockMenu(_ sender: NSApplication) -> NSMenu? {
+        let menu = NSMenu()
+
+        let openDockItem = NSMenuItem(title: "Ցույց տալ TopDock-ը", action: #selector(openDockAction), keyEquivalent: "")
+        openDockItem.target = self
+        menu.addItem(openDockItem)
+
+        menu.addItem(NSMenuItem.separator())
+
+        let settingsItem = NSMenuItem(title: "Կարգավորումներ...", action: #selector(openSettingsAction), keyEquivalent: ",")
+        settingsItem.target = self
+        menu.addItem(settingsItem)
+
+        return menu
+    }
+
+    @objc private func openDockAction() {
+        DockPanelController.shared.showPanel()
+    }
+
+    @objc private func openSettingsAction() {
+        SettingsWindowController.shared.showSettings()
+    }
 }
 
 @main
@@ -39,9 +64,11 @@ struct TopDockApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
 
     var body: some Scene {
-        Settings {
+        // WindowGroup with EmptyView ensures no duplicate system Settings scene is registered
+        WindowGroup {
             EmptyView()
                 .frame(width: 0, height: 0)
+                .hidden()
         }
     }
 }

@@ -558,13 +558,13 @@ struct AppearanceSettingsView: View {
                         .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Color.white.opacity(0.06), lineWidth: 0.5))
                 )
 
-                // Glass Blur Material Card
+                // Glass Blur Material Card (5 Styles)
                 VStack(alignment: .leading, spacing: 8) {
                     HStack {
                         Image(systemName: "sparkles")
                             .font(.system(size: 11))
                             .foregroundColor(.cyan)
-                        Text("Liquid Glass Էֆեկտ՝")
+                        Text("Դիզայնի Ոճ (Liquid Glass Էֆեկտ)՝")
                             .font(.system(size: 12, weight: .medium))
                             .foregroundColor(.white)
                         Spacer()
@@ -576,7 +576,7 @@ struct AppearanceSettingsView: View {
                         .pickerStyle(.menu)
                     }
 
-                    Text("macOS Vibrant Liquid Glass շերտ, որը մեղմացնում և լղոզում է հետևի ֆոնը:")
+                    Text("Ընտրեք 5 գերժամանակակից, ուժեղ blure եղած և կոմպակտ դիզայններից մեկը:")
                         .font(.system(size: 10))
                         .foregroundColor(.white.opacity(0.4))
                 }
@@ -620,6 +620,22 @@ struct BehaviorSettingsView: View {
                     .toggleStyle(SwitchToggleStyle(tint: .cyan))
                     .font(.system(size: 12))
                     .foregroundColor(.white)
+
+                if config.showRunningDots {
+                    HStack {
+                        Text("Կետիկի դիրքը (տակը չէ, վերևում/անկյունում)՝")
+                            .font(.system(size: 11.5))
+                            .foregroundColor(.white.opacity(0.7))
+                        Spacer()
+                        Picker("", selection: $config.runningDotPosition) {
+                            ForEach(RunningDotPosition.allCases, id: \.self) { pos in
+                                Text(pos.rawValue).tag(pos)
+                            }
+                        }
+                        .pickerStyle(.menu)
+                    }
+                    .padding(.leading, 12)
+                }
 
                 Divider().background(Color.white.opacity(0.06))
 
@@ -681,44 +697,91 @@ struct BehaviorSettingsView: View {
     }
 }
 
-// MARK: - 4. About View (Concept 3)
+// MARK: - 4. About View
 struct AboutSettingsView: View {
     var body: some View {
-        VStack(spacing: 14) {
-            Spacer()
+        ScrollView(.vertical, showsIndicators: false) {
+            VStack(spacing: 16) {
+                // Header & Current Logo Card
+                VStack(spacing: 10) {
+                    if let iconUrl = Bundle.main.url(forResource: "AppIcon", withExtension: "png") ?? Bundle.main.url(forResource: "AppIcon", withExtension: "icns"),
+                       let img = NSImage(contentsOf: iconUrl) {
+                        Image(nsImage: img)
+                            .resizable()
+                            .aspectRatio(contentMode: .fit)
+                            .frame(width: 90, height: 90)
+                            .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                            .shadow(color: Color.black.opacity(0.4), radius: 8, y: 4)
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                                    .stroke(Color.white.opacity(0.15), lineWidth: 0.75)
+                            )
+                    } else {
+                        Image(systemName: "dock.rectangle")
+                            .scaleEffect(y: -1)
+                            .font(.system(size: 54))
+                            .foregroundStyle(
+                                LinearGradient(colors: [Color.cyan, Color.purple], startPoint: .topLeading, endPoint: .bottomTrailing)
+                            )
+                    }
 
-            if let iconUrl = Bundle.main.url(forResource: "AppIcon", withExtension: "png") ?? Bundle.main.url(forResource: "AppIcon", withExtension: "icns"),
-               let img = NSImage(contentsOf: iconUrl) {
-                Image(nsImage: img)
-                    .resizable()
-                    .aspectRatio(contentMode: .fit)
-                    .frame(width: 80, height: 80)
-            } else {
-                Image(systemName: "dock.rectangle")
-                    .scaleEffect(y: -1)
-                    .font(.system(size: 54))
-                    .foregroundStyle(
-                        LinearGradient(colors: [Color.cyan, Color.purple], startPoint: .topLeading, endPoint: .bottomTrailing)
-                    )
+                    Text("TopDock")
+                        .font(.system(size: 20, weight: .bold, design: .rounded))
+                        .foregroundColor(.white)
+
+                    Text("Liquid Glass macOS Top Dock & App Launcher")
+                        .font(.system(size: 12))
+                        .foregroundColor(.white.opacity(0.6))
+
+                    Text("Տարբերակ 1.0 (Liquid Glass Evolution)")
+                        .font(.system(size: 10, design: .monospaced))
+                        .foregroundColor(.cyan.opacity(0.85))
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 3)
+                        .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(Color.cyan.opacity(0.12)))
+                }
+                .padding(.top, 10)
+
+                // Info card
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("🎨 Հավելվածի Լոգոյի Ընտրանքներ")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundColor(.white)
+
+                    Text("Դուք նշել էիք, որ հիմիկվա լոգոն շատ եք հավանում (այն ցուցադրված է վերևում), բայց ցանկանում եք նաև macOS ստանդարտներին համապատասխան մեծացված նոր տարբերակներ: Բոլոր նոր տարբերակները պատրաստված են Apple-ի սկվիրքլ չափանիշներով (80% լրացմամբ) և հասանելի են dock_designs_preview.html էջում:")
+                        .font(.system(size: 11))
+                        .foregroundColor(.white.opacity(0.65))
+                        .lineSpacing(3)
+
+                    HStack(spacing: 8) {
+                        Button(action: {
+                            let previewUrl = URL(fileURLWithPath: FileManager.default.currentDirectoryPath).appendingPathComponent("dock_designs_preview.html")
+                            NSWorkspace.shared.open(previewUrl)
+                        }) {
+                            HStack(spacing: 6) {
+                                Image(systemName: "safari")
+                                Text("Բացել 5 Դիզայնների և Լոգոների Ինտերակտիվ Պրեվյուն...")
+                            }
+                            .font(.system(size: 11, weight: .medium))
+                            .foregroundColor(.cyan)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 6)
+                            .background(RoundedRectangle(cornerRadius: 8).fill(Color.cyan.opacity(0.12)))
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    .padding(.top, 4)
+                }
+                .padding(14)
+                .background(
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .fill(Color.white.opacity(0.04))
+                        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Color.white.opacity(0.06), lineWidth: 0.5))
+                )
+
+                Spacer()
             }
-
-            Text("TopDock")
-                .font(.system(size: 20, weight: .bold, design: .rounded))
-                .foregroundColor(.white)
-
-            Text("Liquid Glass macOS Top Dock & App Launcher")
-                .font(.system(size: 12))
-                .foregroundColor(.white.opacity(0.6))
-
-            Text("Տարբերակ 1.0 (Concept 3 Ultra-Pill Minimal)")
-                .font(.system(size: 10, design: .monospaced))
-                .foregroundColor(.cyan.opacity(0.8))
-                .padding(.horizontal, 10)
-                .padding(.vertical, 3)
-                .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(Color.cyan.opacity(0.12)))
-
-            Spacer()
+            .frame(maxWidth: .infinity)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }

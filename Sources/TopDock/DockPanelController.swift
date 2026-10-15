@@ -61,6 +61,7 @@ public final class DockPanelController: NSObject, NSWindowDelegate {
         if let button = statusButton {
             self.currentStatusButton = button
         }
+        AppSearchManager.shared.refreshApplications()
         let p = getOrCreatePanel()
 
         updatePanelGeometry(panel: p, statusButton: self.currentStatusButton)
@@ -170,12 +171,19 @@ public final class DockPanelController: NSObject, NSWindowDelegate {
         let minDockWidth: CGFloat = 460
         let actualWidth = max(minDockWidth, min(gridContentWidth, screenFrame.width - 40))
 
-        // Calculate height based on rows of apps (Concept 3: Ultra-Pill Minimal Compact Height)
+        // Calculate height based on rows of apps so 2nd and subsequent rows NEVER clip app titles or dots
         let itemsCount = max(1, config.items.count)
-        let rows = Int(ceil(Double(itemsCount) / Double(max(1, config.maxAppsPerRow))))
-        let rowHeight = config.iconSize + 26
-        let minHeight: CGFloat = 185
-        let estimatedHeight = min(560, max(minHeight, CGFloat(80 + (rows * Int(rowHeight)))))
+        let rows = max(1, Int(ceil(Double(itemsCount) / Double(max(1, config.maxAppsPerRow)))))
+
+        // Top bar (search + actions + padding + divider): 54px
+        // Footer (app count + row adjuster + padding): 38px
+        // Grid padding (top 8 + bottom 8): 16px
+        // Each row: config.iconSize + 28px (icon + label + badge)
+        // Spacing between rows: 14px
+        let rowHeight = config.iconSize + 28
+        let totalGridHeight = (CGFloat(rows) * rowHeight) + (CGFloat(max(0, rows - 1)) * 14) + 16
+        let calculatedHeight = 54 + totalGridHeight + 38
+        let estimatedHeight = min(screenFrame.height - 40, max(195, calculatedHeight))
 
         // Anchor below menu bar
         let topY = screenFrame.maxY - 6

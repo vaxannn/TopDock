@@ -49,34 +49,9 @@ public struct DockOverlayView: View {
             VisualEffectView(material: config.glassStyle.nsMaterial, blendingMode: .behindWindow)
                 .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
 
-            // Minimalist Subtle Translucent Gradient
-            RoundedRectangle(cornerRadius: 24, style: .continuous)
-                .fill(
-                    LinearGradient(
-                        colors: [
-                            Color.white.opacity(0.06),
-                            Color.white.opacity(0.01),
-                            Color.black.opacity(0.06)
-                        ],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
-                )
-
-            // Minimalist Hairline Specular Border
-            RoundedRectangle(cornerRadius: 24, style: .continuous)
-                .strokeBorder(
-                    LinearGradient(
-                        colors: [
-                            Color.white.opacity(0.20),
-                            Color.white.opacity(0.06),
-                            Color.white.opacity(0.03)
-                        ],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    ),
-                    lineWidth: 0.75
-                )
+            // Dynamic Glass Overlay & Border corresponding to selected aesthetic
+            glassStyleOverlay
+                .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
 
             VStack(spacing: 8) {
                 // Top Control & Search Bar (Concept 3: Ultra-Pill Minimal)
@@ -223,17 +198,18 @@ public struct DockOverlayView: View {
                         .onDrop(of: [.plainText, .text, .fileURL], delegate: DockGridDropDelegate(config: config, uiState: uiState))
                     } else {
                         ScrollView(.vertical, showsIndicators: false) {
-                            LazyVGrid(columns: columns, spacing: 12) {
+                            LazyVGrid(columns: columns, spacing: 14) {
                                 ForEach(displayedItems) { item in
                                     DockIconView(
                                         item: item,
                                         iconSize: config.iconSize,
                                         showRunningDot: config.showRunningDots,
+                                        runningDotPosition: config.runningDotPosition,
                                         isHovered: uiState.hoveredItemId == item.id,
                                         isMarkedForDeletion: uiState.isEditMode || uiState.itemMarkedForDeletion == item.id,
                                         isDragging: uiState.draggingItemId == item.id,
                                         onTap: { handleIconTap(for: item) },
-                                        onRightClick: { handleIconRightClick(for: item) },
+                                        onOpenSettings: onOpenSettings,
                                         onDelete: { handleIconDelete(for: item) },
                                         onHover: { hovering in handleIconHover(for: item, hovering: hovering) }
                                     )
@@ -247,9 +223,9 @@ public struct DockOverlayView: View {
                             }
                             .frame(maxWidth: .infinity)
                             .padding(.horizontal, 16)
-                            .padding(.vertical, 6)
+                            .padding(.vertical, 8)
                         }
-                        .frame(maxHeight: 400)
+                        .frame(maxHeight: 600)
                         .onDrop(of: [.plainText, .text, .fileURL], delegate: DockGridDropDelegate(config: config, uiState: uiState))
                     }
                 }
@@ -352,16 +328,6 @@ public struct DockOverlayView: View {
         }
     }
 
-    private func handleIconRightClick(for item: DockItem) {
-        withAnimation(.spring(response: 0.25, dampingFraction: 0.8)) {
-            if DockUIState.shared.itemMarkedForDeletion == item.id {
-                DockUIState.shared.itemMarkedForDeletion = nil
-            } else {
-                DockUIState.shared.itemMarkedForDeletion = item.id
-            }
-        }
-    }
-
     private func handleIconDelete(for item: DockItem) {
         NSHapticFeedbackManager.defaultPerformer.perform(.levelChange, performanceTime: .now)
         withAnimation(.spring(response: 0.25, dampingFraction: 0.8)) {
@@ -430,6 +396,92 @@ public struct DockOverlayView: View {
                 config.addApplication(from: url)
             }
             NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now)
+        }
+    }
+
+    @ViewBuilder
+    private var glassStyleOverlay: some View {
+        switch config.glassStyle {
+        case .liquidCrystal:
+            ZStack {
+                LinearGradient(
+                    colors: [
+                        Color.white.opacity(0.08),
+                        Color.white.opacity(0.02),
+                        Color.cyan.opacity(0.03),
+                        Color.black.opacity(0.08)
+                    ],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
+                RoundedRectangle(cornerRadius: 24, style: .continuous)
+                    .strokeBorder(
+                        LinearGradient(
+                            colors: [
+                                Color.white.opacity(0.28),
+                                Color.cyan.opacity(0.20),
+                                Color.white.opacity(0.05)
+                            ],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        ),
+                        lineWidth: 0.8
+                    )
+            }
+        case .dynamicIsland:
+            ZStack {
+                Color.black.opacity(0.55)
+                RoundedRectangle(cornerRadius: 24, style: .continuous)
+                    .strokeBorder(Color.white.opacity(0.14), lineWidth: 0.5)
+            }
+        case .visionSpatial:
+            ZStack {
+                LinearGradient(
+                    colors: [
+                        Color.white.opacity(0.12),
+                        Color.white.opacity(0.01),
+                        Color.black.opacity(0.15)
+                    ],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+                RoundedRectangle(cornerRadius: 24, style: .continuous)
+                    .strokeBorder(
+                        LinearGradient(
+                            colors: [Color.white.opacity(0.35), Color.white.opacity(0.08)],
+                            startPoint: .top,
+                            endPoint: .bottom
+                        ),
+                        lineWidth: 0.75
+                    )
+            }
+        case .cyberNeon:
+            ZStack {
+                LinearGradient(
+                    colors: [
+                        Color.cyan.opacity(0.06),
+                        Color.clear,
+                        Color.purple.opacity(0.06)
+                    ],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
+                RoundedRectangle(cornerRadius: 24, style: .continuous)
+                    .strokeBorder(
+                        LinearGradient(
+                            colors: [Color.cyan.opacity(0.4), Color.purple.opacity(0.4)],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        ),
+                        lineWidth: 0.75
+                    )
+            }
+        case .pureMica:
+            ZStack {
+                Color.white.opacity(0.03)
+                RoundedRectangle(cornerRadius: 24, style: .continuous)
+                    .strokeBorder(Color.white.opacity(0.09), lineWidth: 0.5)
+            }
         }
     }
 }
@@ -663,18 +715,27 @@ struct DockIconView: View {
     let item: DockItem
     let iconSize: CGFloat
     let showRunningDot: Bool
+    let runningDotPosition: RunningDotPosition
     let isHovered: Bool
     let isMarkedForDeletion: Bool
     let isDragging: Bool
     let onTap: () -> Void
-    let onRightClick: () -> Void
+    let onOpenSettings: () -> Void
     let onDelete: () -> Void
     let onHover: (Bool) -> Void
 
     var body: some View {
         VStack(spacing: 3) {
             ZStack(alignment: .topTrailing) {
-                ZStack(alignment: .bottom) {
+                ZStack(alignment: .top) {
+                    // Soft ambient backlight/aura behind the icon for running apps
+                    if showRunningDot && item.isRunning && runningDotPosition == .subtleGlow {
+                        RoundedRectangle(cornerRadius: iconSize * 0.2238, style: .continuous)
+                            .fill(Color(red: 0.18, green: 0.68, blue: 1.0).opacity(0.18))
+                            .frame(width: iconSize + 6, height: iconSize + 6)
+                            .blur(radius: 6)
+                    }
+
                     Image(nsImage: item.icon)
                         .resizable()
                         .interpolation(.high)
@@ -682,24 +743,54 @@ struct DockIconView: View {
                         .frame(width: iconSize, height: iconSize)
                         .scaleEffect(isHovered ? 1.05 : 1.0)
                         .shadow(
-                            color: isHovered ? Color.cyan.opacity(0.18) : Color.black.opacity(0.20),
-                            radius: isHovered ? 4 : 2,
+                            color: (showRunningDot && item.isRunning && runningDotPosition == .subtleGlow)
+                                ? Color.cyan.opacity(0.28)
+                                : (isHovered ? Color.cyan.opacity(0.22) : Color.black.opacity(0.20)),
+                            radius: (showRunningDot && item.isRunning && runningDotPosition == .subtleGlow) ? 7 : (isHovered ? 5 : 2),
                             x: 0,
                             y: isHovered ? 2 : 1
                         )
+                        .overlay(
+                            Group {
+                                if showRunningDot && item.isRunning && runningDotPosition == .subtleGlow {
+                                    RoundedRectangle(cornerRadius: iconSize * 0.2238, style: .continuous)
+                                        .stroke(Color.cyan.opacity(0.28), lineWidth: 0.65)
+                                }
+                            }
+                        )
 
-                    // Running indicator dot
-                    if showRunningDot && item.isRunning {
+                    // Running indicator dot at Top-Center (if selected)
+                    if showRunningDot && item.isRunning && runningDotPosition == .topCenter {
                         Circle()
                             .fill(Color.cyan)
-                            .frame(width: 4, height: 4)
-                            .shadow(color: .cyan.opacity(0.8), radius: 1.5)
-                            .offset(y: 5.5)
+                            .frame(width: 5, height: 5)
+                            .shadow(color: .cyan.opacity(0.9), radius: 3)
+                            .offset(y: -4)
                     }
                 }
                 .frame(width: iconSize, height: iconSize)
 
-                // Delete mark badge (ջնջելու նշան) shown on right-click or in edit mode
+                // Running indicator dot at Top-Right Corner (Default, sleek status jewel)
+                if showRunningDot && item.isRunning && runningDotPosition == .topRight && !isMarkedForDeletion {
+                    Circle()
+                        .fill(
+                            RadialGradient(
+                                colors: [Color.cyan, Color.blue],
+                                center: .center,
+                                startRadius: 0,
+                                endRadius: 3.5
+                            )
+                        )
+                        .frame(width: 6.5, height: 6.5)
+                        .overlay(
+                            Circle()
+                                .stroke(Color.white.opacity(0.9), lineWidth: 0.75)
+                        )
+                        .shadow(color: Color.cyan.opacity(0.9), radius: 3)
+                        .offset(x: 2.5, y: -2.5)
+                }
+
+                // Delete mark badge (ջնջելու նշան) shown only in edit mode
                 if isMarkedForDeletion {
                     Button(action: onDelete) {
                         ZStack {
@@ -720,39 +811,26 @@ struct DockIconView: View {
             }
             .frame(width: iconSize, height: iconSize)
 
-            // App Name Label (Minimalist Dock Tooltip style)
+            // App Name Label (Minimalist Dock Tooltip style with ample height for Armenian fonts)
             Text(item.name)
-                .font(.system(size: 10, weight: .medium))
-                .foregroundColor(isHovered ? .white : .white.opacity(0.70))
+                .font(.system(size: 10.5, weight: .medium))
+                .foregroundColor(isHovered ? .white : .white.opacity(0.72))
                 .lineLimit(1)
                 .truncationMode(.tail)
-                .frame(width: iconSize + 18, height: 14)
+                .frame(width: iconSize + 18, height: 16)
                 .background(
                     isHovered ?
                     Capsule().fill(Color.black.opacity(0.45)) :
                     Capsule().fill(Color.clear)
                 )
         }
-        .frame(width: iconSize + 22, height: iconSize + 24)
+        .frame(width: iconSize + 22, height: iconSize + 28)
         .contentShape(Rectangle())
         .opacity(isDragging ? 0.35 : 1.0)
         .onTapGesture {
-            if isMarkedForDeletion {
-                onRightClick()
-            } else {
-                onTap()
-            }
+            onTap()
         }
-        .background(
-            RightClickDetector(onRightClick: onRightClick)
-        )
         .contextMenu {
-            Button(role: .destructive, action: onDelete) {
-                Label("Հեռացնել TopDock-ից", systemImage: "trash")
-            }
-
-            Divider()
-
             Button(action: onTap) {
                 Label("Բացել «\(item.name)»", systemImage: "arrow.up.forward.app")
             }
@@ -763,43 +841,21 @@ struct DockIconView: View {
             }) {
                 Label("Ցույց տալ Finder-ում", systemImage: "folder")
             }
+
+            Divider()
+
+            Button(action: onOpenSettings) {
+                Label("TopDock Կարգավորումներ...", systemImage: "gearshape")
+            }
+
+            Divider()
+
+            Button(role: .destructive, action: onDelete) {
+                Label("Հեռացնել TopDock-ից", systemImage: "trash")
+            }
         }
         .onHover(perform: onHover)
         .animation(.easeOut(duration: 0.15), value: isHovered)
         .animation(.spring(response: 0.25, dampingFraction: 0.8), value: isMarkedForDeletion)
-    }
-}
-
-// MARK: - Right Click Event Interceptor
-struct RightClickDetector: NSViewRepresentable {
-    var onRightClick: () -> Void
-
-    func makeNSView(context: Context) -> NSView {
-        let view = RightClickNSView()
-        view.onRightClick = onRightClick
-        return view
-    }
-
-    func updateNSView(_ nsView: NSView, context: Context) {
-        if let v = nsView as? RightClickNSView {
-            v.onRightClick = onRightClick
-        }
-    }
-
-    private class RightClickNSView: NSView {
-        var onRightClick: (() -> Void)?
-
-        override func rightMouseDown(with event: NSEvent) {
-            onRightClick?()
-            super.rightMouseDown(with: event)
-        }
-
-        // Return nil for normal cursor tracking and left-clicks so mouse hover is never disrupted
-        override func hitTest(_ point: NSPoint) -> NSView? {
-            if let event = NSApp.currentEvent, event.type == .rightMouseDown || event.type == .rightMouseUp {
-                return self
-            }
-            return nil
-        }
     }
 }

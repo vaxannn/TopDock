@@ -4,19 +4,27 @@ import SwiftUI
 import Combine
 
 public enum GlassMaterialStyle: String, CaseIterable, Codable {
-    case liquidGlass = "Liquid Glass"
-    case ultraThin = "Ultra Thin"
-    case darkFrost = "Dark Frost"
-    case fullBlur = "Deep Blur"
+    case liquidCrystal = "Liquid Crystal (Լիկվիդ Բյուրեղ)"
+    case dynamicIsland = "Dynamic Island (Սև Օբսիդիան)"
+    case visionSpatial = "Vision Spatial (Սփեյշլ Ակրիլ)"
+    case cyberNeon = "Cyber Neon (Նեոն Շողք)"
+    case pureMica = "Pure Mica (Սուպեր Մինիմալ)"
 
     public var nsMaterial: NSVisualEffectView.Material {
         switch self {
-        case .liquidGlass: return .popover
-        case .ultraThin: return .hudWindow
-        case .darkFrost: return .windowBackground
-        case .fullBlur: return .menu
+        case .liquidCrystal: return .popover
+        case .dynamicIsland: return .hudWindow
+        case .visionSpatial: return .underWindowBackground
+        case .cyberNeon: return .menu
+        case .pureMica: return .sheet
         }
     }
+}
+
+public enum RunningDotPosition: String, CaseIterable, Codable {
+    case subtleGlow = "Նուրբ լուսապսակ (Glow աուրա)"
+    case topRight = "Վերևի աջ անկյուն"
+    case topCenter = "Վերևի կենտրոն"
 }
 
 public enum DockWidthMode: String, CaseIterable, Codable {
@@ -47,6 +55,7 @@ public final class DockConfig: ObservableObject {
     private let glassStyleKey = "TopDock_GlassStyle"
     private let autoHideKey = "TopDock_AutoHideOnLaunch"
     private let showRunningDotsKey = "TopDock_ShowRunningDots"
+    private let runningDotPositionKey = "TopDock_RunningDotPosition"
     private let launchAtLoginKey = "TopDock_LaunchAtLogin"
 
     @Published public var items: [DockItem] = [] {
@@ -71,7 +80,7 @@ public final class DockConfig: ObservableObject {
         didSet { UserDefaults.standard.set(Double(customWidth), forKey: customWidthKey) }
     }
 
-    @Published public var glassStyle: GlassMaterialStyle = .liquidGlass {
+    @Published public var glassStyle: GlassMaterialStyle = .liquidCrystal {
         didSet { UserDefaults.standard.set(glassStyle.rawValue, forKey: glassStyleKey) }
     }
 
@@ -81,6 +90,10 @@ public final class DockConfig: ObservableObject {
 
     @Published public var showRunningDots: Bool = true {
         didSet { UserDefaults.standard.set(showRunningDots, forKey: showRunningDotsKey) }
+    }
+
+    @Published public var runningDotPosition: RunningDotPosition = .subtleGlow {
+        didSet { UserDefaults.standard.set(runningDotPosition.rawValue, forKey: runningDotPositionKey) }
     }
 
     @Published public var launchAtLogin: Bool = false {
@@ -114,11 +127,22 @@ public final class DockConfig: ObservableObject {
         self.customWidth = savedCustomWidth > 300 ? CGFloat(savedCustomWidth) : 720
 
         // Glass Style
-        if let glassRaw = defaults.string(forKey: glassStyleKey),
-           let style = GlassMaterialStyle(rawValue: glassRaw) {
-            self.glassStyle = style
+        if let glassRaw = defaults.string(forKey: glassStyleKey) {
+            if let style = GlassMaterialStyle(rawValue: glassRaw) {
+                self.glassStyle = style
+            } else if glassRaw.contains("Liquid") {
+                self.glassStyle = .liquidCrystal
+            } else if glassRaw.contains("Dark") || glassRaw.contains("Island") {
+                self.glassStyle = .dynamicIsland
+            } else if glassRaw.contains("Vision") || glassRaw.contains("Ultra") {
+                self.glassStyle = .visionSpatial
+            } else if glassRaw.contains("Neon") || glassRaw.contains("Deep") {
+                self.glassStyle = .cyberNeon
+            } else {
+                self.glassStyle = .liquidCrystal
+            }
         } else {
-            self.glassStyle = .liquidGlass
+            self.glassStyle = .liquidCrystal
         }
 
         if defaults.object(forKey: autoHideKey) != nil {
@@ -127,6 +151,13 @@ public final class DockConfig: ObservableObject {
 
         if defaults.object(forKey: showRunningDotsKey) != nil {
             self.showRunningDots = defaults.bool(forKey: showRunningDotsKey)
+        }
+
+        if let dotPosRaw = defaults.string(forKey: runningDotPositionKey),
+           let dotPos = RunningDotPosition(rawValue: dotPosRaw) {
+            self.runningDotPosition = dotPos
+        } else {
+            self.runningDotPosition = .subtleGlow
         }
 
         self.launchAtLogin = defaults.bool(forKey: launchAtLoginKey)

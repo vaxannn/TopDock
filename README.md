@@ -38,18 +38,43 @@ A lightweight, ultra-performant, and visually stunning macOS application that ad
 
 ---
 
-## 🚀 How to Run & Build
+## 🚀 Build & Release Pipeline (Ինչպես հավաքել և թողարկել)
 
+### 1. Տեղային Release Build և Տեղադրում
 ```bash
-# Navigate to project directory
-cd /Users/vaxan/.gemini/antigravity-ide/scratch/TopDock
-
-# Build the release bundle
+# Հավաքել և տեղադրել /Applications-ում
 ./build_app.sh
 
-# Launch TopDock
-open TopDock.app
+# Գործարկել
+open /Applications/TopDock.app
 ```
+
+### 2. Drag-and-Drop .DMG Ինստալյատորի Ստեղծում (`create-dmg`)
+```bash
+# Ստեղծել Fancy Drag-and-Drop DMG և SHA256 չեքսամ
+./scripts/build_dmg.sh 1.2.0
+
+# Ստեղծված DMG-ն գտնվում է dist/ պանակում՝
+open dist/TopDock.dmg
+```
+
+### 3. Ավտոմատ GitHub Actions Release (Tag Push-ով)
+Նախագծում տեղադրված է ավտոմատացված CI/CD workflow (`.github/workflows/release.yml`)։
+Նոր տարբերակ (Release) հրապարակելու համար պարզապես տվեք tag և push արեք GitHub․
+
+```bash
+# Ստեղծել նոր release tag (օրինակ՝ v1.2.0)
+git tag v1.2.0
+
+# Ուղարկել GitHub
+git push origin v1.2.0
+```
+GitHub Actions-ն ավտոմատ․
+1. Կհավաքի Swift նախագիծը macOS runner-ում (Apple Silicon / Universal)։
+2. Կստորագրի `.app`-ը Hardened Runtime-ով։
+3. `create-dmg`-ով կպատրաստի Drag-and-Drop `.dmg` ինստալյատորը դեպի `/Applications`։
+4. Կհաշվարկի SHA256 չեքսամը։
+5. Կստեղծի GitHub Release և կկցի `TopDock-1.2.0.dmg`, `TopDock.dmg` և `.sha256` ֆայլերը։
 
 ---
 
