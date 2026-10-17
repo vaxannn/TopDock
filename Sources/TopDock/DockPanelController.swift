@@ -40,7 +40,7 @@ public final class DockPanelController: NSObject, NSWindowDelegate {
         )
         .debounce(for: .milliseconds(50), scheduler: RunLoop.main)
         .sink { [weak self] in
-            guard let self = self, let p = self.panel, p.isVisible else { return }
+            guard let self = self, let p = self.panel, p.isVisible, p.windowNumber > 0 else { return }
             self.updatePanelGeometry(panel: p, statusButton: self.currentStatusButton)
         }
         .store(in: &cancellables)
@@ -160,7 +160,7 @@ public final class DockPanelController: NSObject, NSWindowDelegate {
     }
 
     private func updatePanelGeometry(panel: NSPanel, statusButton: NSStatusBarButton?) {
-        guard let screen = NSScreen.main else { return }
+        guard let screen = NSScreen.main, panel.windowNumber > 0 else { return }
 
         let screenFrame = screen.visibleFrame
 
@@ -204,7 +204,10 @@ public final class DockPanelController: NSObject, NSWindowDelegate {
 
         let originY = topY - estimatedHeight
 
-        panel.setFrame(NSRect(x: originX, y: originY, width: actualWidth, height: estimatedHeight), display: true, animate: panel.isVisible)
+        let targetRect = NSRect(x: originX, y: originY, width: actualWidth, height: estimatedHeight)
+        if panel.frame != targetRect {
+            panel.setFrame(targetRect, display: true, animate: false)
+        }
     }
 
     public func windowDidResignKey(_ notification: Notification) {
