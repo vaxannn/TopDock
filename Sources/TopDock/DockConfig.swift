@@ -2,6 +2,7 @@ import Foundation
 import Cocoa
 import SwiftUI
 import Combine
+import ServiceManagement
 
 public enum GlassMaterialStyle: String, CaseIterable, Codable {
     /// Նույն ապակին, ինչ Clipboard V-ում. ուժեղ HUD blur + 25% մուգ շերտ
@@ -100,8 +101,26 @@ public final class DockConfig: ObservableObject {
         didSet { UserDefaults.standard.set(runningDotPosition.rawValue, forKey: runningDotPositionKey) }
     }
 
+    /// Իսկապես գրանցում/հանում է macOS-ի մեկնարկի ցուցակում (SMAppService)
     @Published public var launchAtLogin: Bool = false {
-        didSet { UserDefaults.standard.set(launchAtLogin, forKey: launchAtLoginKey) }
+        didSet {
+            UserDefaults.standard.set(launchAtLogin, forKey: launchAtLoginKey)
+            guard launchAtLogin != oldValue else { return }
+            Self.applyLaunchAtLogin(launchAtLogin)
+        }
+    }
+
+    private static func applyLaunchAtLogin(_ on: Bool) {
+        let service = SMAppService.mainApp
+        do {
+            if on, service.status != .enabled {
+                try service.register()
+            } else if !on, service.status == .enabled {
+                try service.unregister()
+            }
+        } catch {
+            NSLog("TopDock: launch at login change failed: \(error)")
+        }
     }
 
     public init() {
@@ -169,7 +188,13 @@ public final class DockConfig: ObservableObject {
             self.runningDotPosition = .subtleGlow
         }
 
-        self.launchAtLogin = defaults.bool(forKey: launchAtLoginKey)
+        // Ճշմարտության աղբյուրը համակարգն է։ Եթե առաջ միացված էր (հին տարբերակը միայն արժեքն էր պահում),
+        // մեկ անգամ իսկապես գրանցում ենք։
+        let wanted = defaults.bool(forKey: launchAtLoginKey)
+        if wanted && SMAppService.mainApp.status != .enabled {
+            Self.applyLaunchAtLogin(true)
+        }
+        self.launchAtLogin = SMAppService.mainApp.status == .enabled
 
         // Load Items
         if let data = defaults.data(forKey: itemsKey),
