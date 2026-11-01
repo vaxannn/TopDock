@@ -4,6 +4,8 @@ import SwiftUI
 import Combine
 
 public enum GlassMaterialStyle: String, CaseIterable, Codable {
+    /// Նույն ապակին, ինչ Clipboard V-ում. ուժեղ HUD blur + 25% մուգ շերտ
+    case darkGlass = "Dark Glass (Մուգ ապակի)"
     case liquidCrystal = "Liquid Crystal (Լիկվիդ Բյուրեղ)"
     case dynamicIsland = "Dynamic Island (Սև Օբսիդիան)"
     case visionSpatial = "Vision Spatial (Սփեյշլ Ակրիլ)"
@@ -12,6 +14,7 @@ public enum GlassMaterialStyle: String, CaseIterable, Codable {
 
     public var nsMaterial: NSVisualEffectView.Material {
         switch self {
+        case .darkGlass: return .hudWindow
         case .liquidCrystal: return .popover
         case .dynamicIsland: return .hudWindow
         case .visionSpatial: return .underWindowBackground
@@ -57,6 +60,7 @@ public final class DockConfig: ObservableObject {
     private let showRunningDotsKey = "TopDock_ShowRunningDots"
     private let runningDotPositionKey = "TopDock_RunningDotPosition"
     private let launchAtLoginKey = "TopDock_LaunchAtLogin"
+    private let darkGlassDefaultKey = "TopDock_DarkGlassDefaultApplied"
 
     @Published public var items: [DockItem] = [] {
         didSet { saveItems() }
@@ -80,7 +84,7 @@ public final class DockConfig: ObservableObject {
         didSet { UserDefaults.standard.set(Double(customWidth), forKey: customWidthKey) }
     }
 
-    @Published public var glassStyle: GlassMaterialStyle = .liquidCrystal {
+    @Published public var glassStyle: GlassMaterialStyle = .darkGlass {
         didSet { UserDefaults.standard.set(glassStyle.rawValue, forKey: glassStyleKey) }
     }
 
@@ -142,7 +146,12 @@ public final class DockConfig: ObservableObject {
                 self.glassStyle = .liquidCrystal
             }
         } else {
-            self.glassStyle = .liquidCrystal
+            self.glassStyle = .darkGlass
+        }
+        // «Մուգ ապակին» դարձավ լռելյայն՝ մեկ անգամ կիրառում ենք նաև արդեն եղած կարգավորումների վրա
+        if !defaults.bool(forKey: darkGlassDefaultKey) {
+            self.glassStyle = .darkGlass
+            defaults.set(true, forKey: darkGlassDefaultKey)
         }
 
         if defaults.object(forKey: autoHideKey) != nil {

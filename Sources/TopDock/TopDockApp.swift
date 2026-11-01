@@ -12,8 +12,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        // App starts as regular app when launched
-        NSApp.setActivationPolicy(.regular)
+        // Միայն մենյու բարում՝ առանց Dock-ի պատկերակի (կարգավորումները բացելիս այն ժամանակավորապես հայտնվում է)
+        NSApp.setActivationPolicy(.accessory)
 
         // Set application icon for macOS Dock
         if let iconUrl = Bundle.main.url(forResource: "AppIcon", withExtension: "icns") ?? Bundle.main.url(forResource: "AppIcon", withExtension: "png"),
@@ -29,14 +29,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // Preload app list asynchronously in background
         AppSearchManager.shared.refreshApplications()
 
-        // Show dock panel on initial launch
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-            DockPanelController.shared.showPanel()
-        }
+        // Գործարկվելիս (նաև համակարգչի միացման ժամանակ) dock-ի պատուհանը ավտոմատ չի բացվում.
+        // այն բացվում է մենյու բարի նշանից կամ ⌥Space-ով
     }
 
+    // Եթե ծրագիրն արդեն բաց է, ու այն նորից են բացում (Launchpad, Finder)՝ ցույց ենք տալիս dock-ը
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
-        NSApp.setActivationPolicy(.regular)
         DockPanelController.shared.showPanel()
         return true
     }

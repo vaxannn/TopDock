@@ -15,19 +15,9 @@ public struct SettingsView: View {
 
     public var body: some View {
         ZStack {
-            // Ultra-Transparent Frosted Glass Blur Base
-            VisualEffectView(material: .hudWindow, blendingMode: .behindWindow)
-
-            // Minimalist Subtle Translucent Gradient
-            LinearGradient(
-                colors: [
-                    Color.white.opacity(0.06),
-                    Color.white.opacity(0.01),
-                    Color.black.opacity(0.18)
-                ],
-                startPoint: .top,
-                endPoint: .bottom
-            )
+            // Մուգ ապակի (նույնը, ինչ Clipboard V-ում). ուժեղ blur + մուգ շերտ, միշտ նույն տեսքով
+            VisualEffectView(material: .hudWindow, blendingMode: .behindWindow, state: .active)
+            Color.black.opacity(DarkGlass.dim)
 
             // Minimalist Hairline Specular Border
             RoundedRectangle(cornerRadius: 22, style: .continuous)

@@ -402,6 +402,19 @@ public struct DockOverlayView: View {
     @ViewBuilder
     private var glassStyleOverlay: some View {
         switch config.glassStyle {
+        case .darkGlass:
+            ZStack {
+                Color.black.opacity(DarkGlass.dim)
+                RoundedRectangle(cornerRadius: 24, style: .continuous)
+                    .strokeBorder(
+                        LinearGradient(
+                            colors: [Color.white.opacity(0.18), Color.white.opacity(0.05)],
+                            startPoint: .top,
+                            endPoint: .bottom
+                        ),
+                        lineWidth: 0.75
+                    )
+            }
         case .liquidCrystal:
             ZStack {
                 LinearGradient(

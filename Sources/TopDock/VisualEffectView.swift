@@ -30,3 +30,9 @@ public struct VisualEffectView: NSViewRepresentable {
         nsView.state = state
     }
 }
+
+/// «Մուգ ապակի» ոճի պարամետրերը (նույնը, ինչ Clipboard V-ում)
+public enum DarkGlass {
+    /// Սև շերտի թափանցիկությունը blur-ի վրա
+    public static let dim: Double = 0.25
+}

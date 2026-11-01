@@ -41,7 +41,7 @@ cat << 'EOF' > "$APP_BUNDLE/Contents/Info.plist"
     <key>LSMinimumSystemVersion</key>
     <string>13.0</string>
     <key>LSUIElement</key>
-    <false/>
+    <true/>
     <key>CFBundleIconFile</key>
     <string>AppIcon</string>
     <key>NSHighResolutionCapable</key>
