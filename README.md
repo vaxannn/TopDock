@@ -13,6 +13,7 @@
     <img src="https://img.shields.io/github/v/release/vaxannn/TopDock?style=for-the-badge&label=Download%20DMG&color=2ea44f" alt="Download Latest Release" />
   </a>
   <img src="https://img.shields.io/badge/macOS-13.0%2B-000000?style=for-the-badge&logo=apple&logoColor=white" alt="macOS 13+" />
+  <img src="https://img.shields.io/badge/Apple-Notarized-2ea44f?style=for-the-badge&logo=apple&logoColor=white" alt="Apple Notarized" />
   <img src="https://img.shields.io/badge/Swift-6-F05138?style=for-the-badge&logo=swift&logoColor=white" alt="Swift 6" />
 </p>
 
@@ -31,13 +32,8 @@
 
 ## Download & Install
 
-1. Download **`TopDock.dmg`** from the [**Latest Release**](https://github.com/vaxannn/TopDock/releases/latest).
-2. Open the `.dmg` and drag **TopDock** into **Applications**.
-3. **First launch (unsigned open-source build):** If macOS Gatekeeper warns that the app is from an unidentified developer, run once in Terminal:
-   ```bash
-   xattr -cr /Applications/TopDock.app
-   ```
-   Then open **TopDock** from Applications.
+1. Download **`TopDock.dmg`** (or **`TopDock-1.2.1.dmg`**) from the [**Latest Release**](https://github.com/vaxannn/TopDock/releases/latest).
+2. Open the `.dmg`, drag **TopDock** into **Applications**, and launch — signed with Apple Developer ID and notarized by Apple for instant Gatekeeper approval.
 
 ---
 
