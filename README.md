@@ -1,92 +1,65 @@
-# TopDock 🛸 (Liquid Glass Top Dock for macOS)
+# TopDock
 
-![TopDock Logo](Resources/AppIcon.png)
+<p align="center">
+  <img src="Resources/AppIcon.png" width="128" height="128" alt="TopDock Icon" />
+</p>
 
-A lightweight, ultra-performant, and visually stunning macOS application that adds an interactive **Liquid Glass Dropdown Dock** right beneath your Menu Bar.
+<p align="center">
+  <strong>A lightweight, native Liquid Glass dropdown dock for macOS right beneath your Menu Bar.</strong>
+</p>
 
----
-
-## ✨ Features (Հնարավորություններ)
-
-1. **Menu Bar Status Item**:
-   - Resides cleanly in the macOS Status Bar (`dock.rectangle` icon).
-   - Left-click toggles the smooth dropdown Liquid Glass Dock.
-   - Right-click opens a quick context menu (Show/Hide, Settings, Quit).
-   - Global shortcut: `⌥ + Space` (Option + Space) to toggle from anywhere.
-
-2. **Liquid Glass Floating Top Dock**:
-   - Rendered using native macOS frosted glass (`NSVisualEffectView` + vibrant specular highlight).
-   - **Adjustable Dimensions**: Expand or narrow the dock width to your liking (`Compact`, `Medium`, `Wide`, or custom width slider up to 1400px).
-   - **Customizable Grid**: Specify maximum applications per row (from 3 to 16 apps per row). Items wrap cleanly onto multiple rows.
-   - **Magnification & Tooltips**: Smooth dock bounce/scale on hover with app name pill.
-   - **Running Indicators**: Subtle cyan glowing dots underneath apps that are currently active.
-
-3. **Spotlight-Style Instant App Search & Add**:
-   - Type any app name directly into the dock search field (e.g. `Telegram`, `Safari`, `Xcode`).
-   - Click the search result or `+` button to immediately pin the app shortcut to the dock!
-
-4. **Dedicated Settings Window ("Ինչպես առանձին ապլիքեյշն")**:
-   - Opens as a native, minimalist macOS Settings window.
-   - **Հավելվածների կառավարում**: Delete shortcuts (without uninstalling the app from macOS), reorder items (Up/Down), or pick apps from Finder.
-   - **Արտաքին տեսք**: Adjust max items per row, dock width, icon size (36px - 84px), and Liquid Glass style (Liquid Glass, Ultra Thin, Dark Frost, Deep Blur).
-   - **Վարքագիծ**: Auto-hide on app launch, running indicators toggle, launch at login.
-   - **Ծրագրի մասին**: Name suggestions, version info, and branding.
-
-5. **Resource-Efficient & Lightweight**:
-   - Native Swift 6 & SwiftUI architecture with AppKit accessory policy.
-   - Consumes **0.0% CPU** at idle and **< 55 MB RAM**.
+<p align="center">
+  <a href="https://github.com/vaxannn/TopDock/releases/latest">
+    <img src="https://img.shields.io/github/v/release/vaxannn/TopDock?style=for-the-badge&label=Download%20DMG&color=2ea44f" alt="Download Latest Release" />
+  </a>
+  <img src="https://img.shields.io/badge/macOS-13.0%2B-000000?style=for-the-badge&logo=apple&logoColor=white" alt="macOS 13+" />
+  <img src="https://img.shields.io/badge/Swift-6-F05138?style=for-the-badge&logo=swift&logoColor=white" alt="Swift 6" />
+</p>
 
 ---
 
-## 🚀 Build & Release Pipeline (Ինչպես հավաքել և թողարկել)
+## Features
 
-### 1. Տեղային Release Build և Տեղադրում
+- **Menu Bar & Global Hotkey:** Lives cleanly in the macOS Menu Bar without cluttering the Dock. Left-click or press `⌥ + Space` to toggle the floating dock from anywhere; right-click for quick actions (Show/Hide, Settings, Quit).
+- **Liquid Glass Floating Dock:** Built with native macOS vibrancy (`NSVisualEffectView`), specular highlights, and selectable glass presets (*Dark Glass*, *Liquid Glass*, *Ultra Thin*, *Deep Blur*).
+- **Flexible Grid & Sizing:** Customize dock width (`Compact`, `Medium`, `Wide`, or custom slider up to 1400px), icon size (`36px – 84px`), and items per row (`3 – 16`) with multi-row wrapping and drag-and-drop reordering.
+- **Instant App Search & Pinning:** Type any application name directly inside the dock to launch or pin it immediately, or drop apps straight from Finder.
+- **Active App Indicators & Auto-Squircle Masking:** Subtle glowing indicators show running apps, and square icons are automatically masked to the standard macOS squircle shape.
+- **Ultra-Lightweight:** Native Swift 6 & SwiftUI + AppKit architecture using **0.0% idle CPU** and **< 55 MB RAM**, with native `SMAppService` Launch at Login support.
+
+---
+
+## Download & Install
+
+1. Download **`TopDock.dmg`** from the [**Latest Release**](https://github.com/vaxannn/TopDock/releases/latest).
+2. Open the `.dmg` and drag **TopDock** into **Applications**.
+3. **First launch (unsigned open-source build):** If macOS Gatekeeper warns that the app is from an unidentified developer, run once in Terminal:
+   ```bash
+   xattr -cr /Applications/TopDock.app
+   ```
+   Then open **TopDock** from Applications.
+
+---
+
+## Requirements
+
+- macOS 13.0 (Ventura) or newer
+- Apple Silicon or Intel Mac
+
+---
+
+## Build from Source
+
 ```bash
-# Հավաքել և տեղադրել /Applications-ում
+# Build and install to /Applications
 ./build_app.sh
 
-# Գործարկել
+# Launch TopDock
 open /Applications/TopDock.app
 ```
 
-### 2. Drag-and-Drop .DMG Ինստալյատորի Ստեղծում (`create-dmg`)
-```bash
-# Ստեղծել Fancy Drag-and-Drop DMG և SHA256 չեքսամ
-./scripts/build_dmg.sh 1.2.0
-
-# Ստեղծված DMG-ն գտնվում է dist/ պանակում՝
-open dist/TopDock.dmg
-```
-
-### 3. Ավտոմատ GitHub Actions Release (Tag Push-ով)
-Նախագծում տեղադրված է ավտոմատացված CI/CD workflow (`.github/workflows/release.yml`)։
-Նոր տարբերակ (Release) հրապարակելու համար պարզապես տվեք tag և push արեք GitHub․
+To package a drag-and-drop `.dmg` installer (requires `create-dmg`):
 
 ```bash
-# Ստեղծել նոր release tag (օրինակ՝ v1.2.0)
-git tag v1.2.0
-
-# Ուղարկել GitHub
-git push origin v1.2.0
+./scripts/build_dmg.sh 1.2.1
 ```
-GitHub Actions-ն ավտոմատ․
-1. Կհավաքի Swift նախագիծը macOS runner-ում (Apple Silicon / Universal)։
-2. Կստորագրի `.app`-ը Hardened Runtime-ով։
-3. `create-dmg`-ով կպատրաստի Drag-and-Drop `.dmg` ինստալյատորը դեպի `/Applications`։
-4. Կհաշվարկի SHA256 չեքսամը։
-5. Կստեղծի GitHub Release և կկցի `TopDock-1.2.0.dmg`, `TopDock.dmg` և `.sha256` ֆայլերը։
-
----
-
-## 🎨 Alternative Name Suggestions (Առաջարկվող անվանումներ)
-
-1. **TopDock** (Մաքուր, հստակ և Apple-ական)
-2. **GlassDock** (Շեշտում է Liquid Glass և blur դիզայնը)
-3. **AeroDock** (Թեթև, օդային, արագաշարժ)
-4. **DropDock** (Menu Bar-ից ներքև իջնող դոկ)
-5. **SkyDock** (Էկրանի վերևի հատվածում տեղակայված)
-6. **NovaDock** (Ժամանակակից, նորարարական)
-7. **FloatBar** (Լողացող նրբագեղ վահանակ)
-8. **MenuBarDock** (Ինտուիտիվ և ֆունկցիոնալ)
-9. **ApexDock** (Ամենաբարձր կետում՝ Apex)
-10. **ZenDock** (Մաքուր, մինիմալիստական, առանց ավելորդությունների)
