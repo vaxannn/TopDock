@@ -1,15 +1,13 @@
 name: Release macOS App
 
+# Manual-only workflow so unsigned CI artifacts never overwrite Developer ID signed & Apple-notarized tag releases.
 on:
-  push:
-    tags:
-      - 'v*'
   workflow_dispatch:
     inputs:
       version:
-        description: 'Release version (e.g. 1.2.0)'
+        description: 'Release version (e.g. 1.2.2)'
         required: false
-        default: '1.2.0'
+        default: '1.2.2'
 
 permissions:
   contents: write

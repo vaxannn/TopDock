@@ -5,13 +5,30 @@ import Combine
 import ServiceManagement
 
 public enum GlassMaterialStyle: String, CaseIterable, Codable {
-    /// Նույն ապակին, ինչ Clipboard V-ում. ուժեղ HUD blur + 25% մուգ շերտ
+    /// Strong HUD blur + dark dim tint
     case darkGlass = "Dark Glass (Մուգ ապակի)"
     case liquidCrystal = "Liquid Crystal (Լիկվիդ Բյուրեղ)"
     case dynamicIsland = "Dynamic Island (Սև Օբսիդիան)"
     case visionSpatial = "Vision Spatial (Սփեյշլ Ակրիլ)"
     case cyberNeon = "Cyber Neon (Նեոն Շողք)"
     case pureMica = "Pure Mica (Սուպեր Մինիմալ)"
+
+    public func localizedTitle(for lang: AppLanguage) -> String {
+        switch (self, lang) {
+        case (.darkGlass, .en): return "Dark Glass"
+        case (.darkGlass, .hy): return "Dark Glass (Մուգ ապակի)"
+        case (.liquidCrystal, .en): return "Liquid Crystal"
+        case (.liquidCrystal, .hy): return "Liquid Crystal (Լիկվիդ Բյուրեղ)"
+        case (.dynamicIsland, .en): return "Dynamic Island"
+        case (.dynamicIsland, .hy): return "Dynamic Island (Սև Օբսիդիան)"
+        case (.visionSpatial, .en): return "Vision Spatial"
+        case (.visionSpatial, .hy): return "Vision Spatial (Սփեյշլ Ակրիլ)"
+        case (.cyberNeon, .en): return "Cyber Neon"
+        case (.cyberNeon, .hy): return "Cyber Neon (Նեոն Շողք)"
+        case (.pureMica, .en): return "Pure Mica"
+        case (.pureMica, .hy): return "Pure Mica (Սուպեր Մինիմալ)"
+        }
+    }
 
     public var nsMaterial: NSVisualEffectView.Material {
         switch self {
@@ -29,6 +46,17 @@ public enum RunningDotPosition: String, CaseIterable, Codable {
     case subtleGlow = "Նուրբ լուսապսակ (Glow աուրա)"
     case topRight = "Վերևի աջ անկյուն"
     case topCenter = "Վերևի կենտրոն"
+
+    public func localizedTitle(for lang: AppLanguage) -> String {
+        switch (self, lang) {
+        case (.subtleGlow, .en): return "Subtle Glow Aura"
+        case (.subtleGlow, .hy): return "Նուրբ լուսապսակ (Glow աուրա)"
+        case (.topRight, .en): return "Top-Right Corner"
+        case (.topRight, .hy): return "Վերևի աջ անկյուն"
+        case (.topCenter, .en): return "Top Center"
+        case (.topCenter, .hy): return "Վերևի կենտրոն"
+        }
+    }
 }
 
 public enum DockWidthMode: String, CaseIterable, Codable {
@@ -36,6 +64,19 @@ public enum DockWidthMode: String, CaseIterable, Codable {
     case medium = "Medium"
     case wide = "Wide"
     case screenWidth = "Screen Width"
+
+    public func localizedTitle(for lang: AppLanguage) -> String {
+        switch (self, lang) {
+        case (.compact, .en): return "Compact"
+        case (.compact, .hy): return "Կոմպակտ"
+        case (.medium, .en): return "Medium"
+        case (.medium, .hy): return "Միջին"
+        case (.wide, .en): return "Wide"
+        case (.wide, .hy): return "Լայն"
+        case (.screenWidth, .en): return "Full Width"
+        case (.screenWidth, .hy): return "Էկրանի լայնք"
+        }
+    }
 
     public var baseWidth: CGFloat {
         switch self {
@@ -62,6 +103,14 @@ public final class DockConfig: ObservableObject {
     private let runningDotPositionKey = "TopDock_RunningDotPosition"
     private let launchAtLoginKey = "TopDock_LaunchAtLogin"
     private let darkGlassDefaultKey = "TopDock_DarkGlassDefaultApplied"
+    private let languageKey = "TopDock_Language"
+
+    @Published public var language: AppLanguage = .en {
+        didSet {
+            UserDefaults.standard.set(language.rawValue, forKey: languageKey)
+            NotificationCenter.default.post(name: .topDockLanguageDidChange, object: nil)
+        }
+    }
 
     @Published public var items: [DockItem] = [] {
         didSet { saveItems() }
@@ -129,6 +178,14 @@ public final class DockConfig: ObservableObject {
 
     private func loadSettings() {
         let defaults = UserDefaults.standard
+
+        // Language (Default: English "en")
+        if let langRaw = defaults.string(forKey: languageKey),
+           let lang = AppLanguage(rawValue: langRaw) {
+            self.language = lang
+        } else {
+            self.language = .en
+        }
 
         // Max Apps Per Row (Default 7)
         let savedMax = defaults.integer(forKey: maxPerRowKey)

@@ -62,7 +62,10 @@ public struct DockOverlayView: View {
                             .font(.system(size: 10.5, weight: .medium))
                             .foregroundColor(searchManager.searchQuery.isEmpty ? .white.opacity(0.45) : .cyan)
 
-                        TextField("Որոնել հավելված...", text: $searchManager.searchQuery)
+                        TextField(
+                            L10n.text("Search apps...", hy: "Որոնել հավելված...", lang: config.language),
+                            text: $searchManager.searchQuery
+                        )
                             .textFieldStyle(.plain)
                             .font(.system(size: 11))
                             .foregroundColor(.white)
@@ -111,7 +114,7 @@ public struct DockOverlayView: View {
                                 )
                         }
                         .buttonStyle(.plain)
-                        .help("Ավելացնել հավելված Finder-ից")
+                        .help(L10n.text("Add app from Finder", hy: "Ավելացնել հավելված Finder-ից", lang: config.language))
 
                         // Edit / Reorder Mode Button
                         Button(action: {
@@ -133,7 +136,11 @@ public struct DockOverlayView: View {
                                 )
                         }
                         .buttonStyle(.plain)
-                        .help(uiState.isEditMode ? "Ավարտել կարգավորումը" : "Կարգավորման ռեժիմ")
+                        .help(
+                            uiState.isEditMode
+                                ? L10n.text("Finish editing", hy: "Ավարտել կարգավորումը", lang: config.language)
+                                : L10n.text("Edit & reorder", hy: "Կարգավորման ռեժիմ", lang: config.language)
+                        )
 
                         // Settings Button
                         Button(action: onOpenSettings) {
@@ -148,7 +155,7 @@ public struct DockOverlayView: View {
                                 )
                         }
                         .buttonStyle(.plain)
-                        .help("Կարգավորումներ")
+                        .help(L10n.text("Settings", hy: "Կարգավորումներ", lang: config.language))
                     }
                     .fixedSize()
                 }
@@ -187,7 +194,11 @@ public struct DockOverlayView: View {
                             Image(systemName: uiState.filterRunningOnly ? "app.dashed" : "tray.and.arrow.down")
                                 .font(.system(size: 24))
                                 .foregroundColor(.white.opacity(0.35))
-                            Text(uiState.filterRunningOnly ? "Այս պահին աշխատող կցված հավելվածներ չկան:" : "Դոկը դատարկ է: Քաշեք և գցեք (Drag & Drop) հավելված Finder-ից կամ որոնեք վերևում:")
+                            Text(
+                                uiState.filterRunningOnly
+                                    ? L10n.text("No pinned apps are currently running.", hy: "Այս պահին աշխատող կցված հավելվածներ չկան:", lang: config.language)
+                                    : L10n.text("Dock is empty. Drag & drop apps from Finder or search above.", hy: "Դոկը դատարկ է: Քաշեք և գցեք (Drag & Drop) հավելված Finder-ից կամ որոնեք վերևում:", lang: config.language)
+                            )
                                 .font(.system(size: 11))
                                 .foregroundColor(.white.opacity(0.55))
                                 .multilineTextAlignment(.center)
@@ -202,6 +213,7 @@ public struct DockOverlayView: View {
                                 ForEach(displayedItems) { item in
                                     DockIconView(
                                         item: item,
+                                        language: config.language,
                                         iconSize: config.iconSize,
                                         showRunningDot: config.showRunningDots,
                                         runningDotPosition: config.runningDotPosition,
@@ -233,18 +245,33 @@ public struct DockOverlayView: View {
                 // Minimalist Footer
                 HStack {
                     if !searchManager.searchQuery.isEmpty {
-                        Text("\(searchManager.searchResults.count) արդյունք «\(searchManager.searchQuery)» համար")
+                        let count = searchManager.searchResults.count
+                        let query = searchManager.searchQuery
+                        Text(
+                            L10n.text(
+                                "\(count) \(count == 1 ? "result" : "results") for \"\(query)\"",
+                                hy: "\(count) արդյունք «\(query)» համար",
+                                lang: config.language
+                            )
+                        )
                             .font(.system(size: 9.5, weight: .medium))
                             .foregroundColor(.white.opacity(0.45))
 
                         Spacer()
 
-                        Text("Սեղմեք ավելացնելու համար")
+                        Text(L10n.text("Click to pin", hy: "Սեղմեք ավելացնելու համար", lang: config.language))
                             .font(.system(size: 9, weight: .medium))
                             .foregroundColor(.cyan.opacity(0.75))
                     } else {
+                        let count = displayedItems.count
                         HStack(spacing: 4) {
-                            Text("\(displayedItems.count) հավելված")
+                            Text(
+                                L10n.text(
+                                    "\(count) \(count == 1 ? "app" : "apps")",
+                                    hy: "\(count) հավելված",
+                                    lang: config.language
+                                )
+                            )
                                 .font(.system(size: 10, weight: .medium))
                                 .foregroundColor(.white.opacity(0.45))
                         }
@@ -253,7 +280,7 @@ public struct DockOverlayView: View {
 
                         // Quick Row items adjustment buttons
                         HStack(spacing: 5) {
-                            Text("Տողում՝")
+                            Text(L10n.text("Per row:", hy: "Տողում՝", lang: config.language))
                                 .font(.system(size: 9.5))
                                 .foregroundColor(.white.opacity(0.35))
 
@@ -335,7 +362,11 @@ public struct DockOverlayView: View {
             if DockUIState.shared.itemMarkedForDeletion == item.id {
                 DockUIState.shared.itemMarkedForDeletion = nil
             }
-            DockUIState.shared.statusMessage = "🗑️ «\(item.name)»-ը հեռացվեց դոկից"
+            DockUIState.shared.statusMessage = L10n.text(
+                "Removed \"\(item.name)\" from TopDock",
+                hy: "🗑️ «\(item.name)»-ը հեռացվեց դոկից",
+                lang: config.language
+            )
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
             withAnimation { DockUIState.shared.statusMessage = nil }
@@ -363,7 +394,11 @@ public struct DockOverlayView: View {
 
         if isAlreadyPinned {
             withAnimation(.spring(response: 0.25)) {
-                uiState.statusMessage = "ℹ️ «\(app.name)»-ն արդեն դոկում է"
+                uiState.statusMessage = L10n.text(
+                    "\"\(app.name)\" is already pinned",
+                    hy: "ℹ️ «\(app.name)»-ն արդեն դոկում է",
+                    lang: config.language
+                )
                 searchManager.searchQuery = ""
             }
         } else {
@@ -375,7 +410,11 @@ public struct DockOverlayView: View {
             config.addItem(item)
             NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now)
             withAnimation(.spring(response: 0.25)) {
-                uiState.statusMessage = "✅ «\(app.name)»-ը ավելացվեց դոկում"
+                uiState.statusMessage = L10n.text(
+                    "Pinned \"\(app.name)\" to TopDock",
+                    hy: "✅ «\(app.name)»-ը ավելացվեց դոկում",
+                    lang: config.language
+                )
                 searchManager.searchQuery = ""
             }
         }
@@ -390,7 +429,7 @@ public struct DockOverlayView: View {
         panel.allowsMultipleSelection = true
         panel.canChooseDirectories = false
         panel.canChooseFiles = true
-        panel.prompt = "Կցել Դոկին"
+        panel.prompt = L10n.text("Pin to Dock", hy: "Կցել Դոկին", lang: config.language)
         if panel.runModal() == .OK {
             for url in panel.urls {
                 config.addApplication(from: url)
@@ -513,7 +552,13 @@ struct SearchResultsListView: View {
                 Image(systemName: "magnifyingglass")
                     .font(.system(size: 22))
                     .foregroundColor(.white.opacity(0.3))
-                Text("«\(query)» հավելված չի գտնվել")
+                Text(
+                    L10n.text(
+                        "No app found for \"\(query)\"",
+                        hy: "«\(query)» հավելված չի գտնվել",
+                        lang: config.language
+                    )
+                )
                     .font(.system(size: 11, weight: .medium))
                     .foregroundColor(.white.opacity(0.55))
             }
@@ -528,6 +573,7 @@ struct SearchResultsListView: View {
                         }
                         SearchResultRowView(
                             app: app,
+                            language: config.language,
                             isPinned: isPinned,
                             isHovered: uiState.hoveredSearchPath == app.path,
                             onSelect: {
@@ -550,6 +596,7 @@ struct SearchResultsListView: View {
 // MARK: - Search Result Single Row View
 struct SearchResultRowView: View {
     let app: DiscoveredApp
+    let language: AppLanguage
     let isPinned: Bool
     let isHovered: Bool
     let onSelect: () -> Void
@@ -582,7 +629,7 @@ struct SearchResultRowView: View {
                 HStack(spacing: 3) {
                     Image(systemName: "checkmark")
                         .font(.system(size: 8, weight: .bold))
-                    Text("Կցված է")
+                    Text(L10n.text("Pinned", hy: "Կցված է", lang: language))
                         .font(.system(size: 9.5, weight: .medium))
                 }
                 .foregroundColor(.cyan.opacity(0.85))
@@ -595,7 +642,7 @@ struct SearchResultRowView: View {
                 HStack(spacing: 3) {
                     Image(systemName: "plus.circle.fill")
                         .font(.system(size: 11))
-                    Text("Ավելացնել")
+                    Text(L10n.text("Add", hy: "Ավելացնել", lang: language))
                         .font(.system(size: 9.5, weight: .medium))
                 }
                 .foregroundColor(.cyan.opacity(0.9))
@@ -676,7 +723,11 @@ struct DockItemDropDelegate: DropDelegate {
                         if config.addApplication(from: url) {
                             NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now)
                             withAnimation {
-                                uiState.statusMessage = "✅ «\(url.deletingPathExtension().lastPathComponent)»-ը ավելացվեց դոկում"
+                                uiState.statusMessage = L10n.text(
+                                    "Pinned \"\(url.deletingPathExtension().lastPathComponent)\" to TopDock",
+                                    hy: "✅ «\(url.deletingPathExtension().lastPathComponent)»-ը ավելացվեց դոկում",
+                                    lang: config.language
+                                )
                             }
                         }
                     }
@@ -713,7 +764,11 @@ struct DockGridDropDelegate: DropDelegate {
                     if config.addApplication(from: url) {
                         NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now)
                         withAnimation {
-                            uiState.statusMessage = "✅ «\(url.deletingPathExtension().lastPathComponent)»-ը ավելացվեց դոկում"
+                            uiState.statusMessage = L10n.text(
+                                    "Pinned \"\(url.deletingPathExtension().lastPathComponent)\" to TopDock",
+                                    hy: "✅ «\(url.deletingPathExtension().lastPathComponent)»-ը ավելացվեց դոկում",
+                                    lang: config.language
+                                )
                         }
                     }
                 }
@@ -726,6 +781,7 @@ struct DockGridDropDelegate: DropDelegate {
 // MARK: - Individual Dock App Icon View
 struct DockIconView: View {
     let item: DockItem
+    let language: AppLanguage
     let iconSize: CGFloat
     let showRunningDot: Bool
     let runningDotPosition: RunningDotPosition
@@ -845,26 +901,38 @@ struct DockIconView: View {
         }
         .contextMenu {
             Button(action: onTap) {
-                Label("Բացել «\(item.name)»", systemImage: "arrow.up.forward.app")
+                Label(
+                    L10n.text("Open \"\(item.name)\"", hy: "Բացել «\(item.name)»", lang: language),
+                    systemImage: "arrow.up.forward.app"
+                )
             }
 
             Button(action: {
                 let url = URL(fileURLWithPath: item.path)
                 NSWorkspace.shared.activateFileViewerSelecting([url])
             }) {
-                Label("Ցույց տալ Finder-ում", systemImage: "folder")
+                Label(
+                    L10n.text("Reveal in Finder", hy: "Ցույց տալ Finder-ում", lang: language),
+                    systemImage: "folder"
+                )
             }
 
             Divider()
 
             Button(action: onOpenSettings) {
-                Label("TopDock Կարգավորումներ...", systemImage: "gearshape")
+                Label(
+                    L10n.text("TopDock Settings...", hy: "TopDock Կարգավորումներ...", lang: language),
+                    systemImage: "gearshape"
+                )
             }
 
             Divider()
 
             Button(role: .destructive, action: onDelete) {
-                Label("Հեռացնել TopDock-ից", systemImage: "trash")
+                Label(
+                    L10n.text("Remove from TopDock", hy: "Հեռացնել TopDock-ից", lang: language),
+                    systemImage: "trash"
+                )
             }
         }
         .onHover(perform: onHover)

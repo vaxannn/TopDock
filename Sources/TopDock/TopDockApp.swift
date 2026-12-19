@@ -41,15 +41,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     // Custom single clean macOS Dock icon menu (prevents duplicate 'Settings' entries)
     func applicationDockMenu(_ sender: NSApplication) -> NSMenu? {
+        let lang = DockConfig.shared.language
         let menu = NSMenu()
 
-        let openDockItem = NSMenuItem(title: "Ցույց տալ TopDock-ը", action: #selector(openDockAction), keyEquivalent: "")
+        let openDockItem = NSMenuItem(
+            title: L10n.text("Show TopDock", hy: "Ցույց տալ TopDock-ը", lang: lang),
+            action: #selector(openDockAction),
+            keyEquivalent: ""
+        )
         openDockItem.target = self
         menu.addItem(openDockItem)
 
         menu.addItem(NSMenuItem.separator())
 
-        let settingsItem = NSMenuItem(title: "Կարգավորումներ...", action: #selector(openSettingsAction), keyEquivalent: ",")
+        let settingsItem = NSMenuItem(
+            title: L10n.text("Settings...", hy: "Կարգավորումներ...", lang: lang),
+            action: #selector(openSettingsAction),
+            keyEquivalent: ","
+        )
         settingsItem.target = self
         menu.addItem(settingsItem)
 

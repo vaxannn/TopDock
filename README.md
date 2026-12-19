@@ -26,13 +26,14 @@
 - **Flexible Grid & Sizing:** Customize dock width (`Compact`, `Medium`, `Wide`, or custom slider up to 1400px), icon size (`36px – 84px`), and items per row (`3 – 16`) with multi-row wrapping and drag-and-drop reordering.
 - **Instant App Search & Pinning:** Type any application name directly inside the dock to launch or pin it immediately, or drop apps straight from Finder.
 - **Active App Indicators & Auto-Squircle Masking:** Subtle glowing indicators show running apps, and square icons are automatically masked to the standard macOS squircle shape.
+- **Bilingual Interface (`EN` / `HY`):** Launches in English by default with instant one-click switching between English (`EN`) and Armenian (`HY`) in Settings.
 - **Ultra-Lightweight:** Native Swift 6 & SwiftUI + AppKit architecture using **0.0% idle CPU** and **< 55 MB RAM**, with native `SMAppService` Launch at Login support.
 
 ---
 
 ## Download & Install
 
-1. Download **`TopDock.dmg`** (or **`TopDock-1.2.1.dmg`**) from the [**Latest Release**](https://github.com/vaxannn/TopDock/releases/latest).
+1. Download **`TopDock.dmg`** (or **`TopDock-1.2.2.dmg`**) from the [**Latest Release**](https://github.com/vaxannn/TopDock/releases/latest).
 2. Open the `.dmg`, drag **TopDock** into **Applications**, and launch — signed with Apple Developer ID and notarized by Apple for instant Gatekeeper approval.
 
 ---
@@ -57,5 +58,5 @@ open /Applications/TopDock.app
 To package a drag-and-drop `.dmg` installer (requires `create-dmg`):
 
 ```bash
-./scripts/build_dmg.sh 1.2.1
+./scripts/build_dmg.sh 1.2.2
 ```

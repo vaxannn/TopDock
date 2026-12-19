@@ -17,8 +17,15 @@ public final class StatusBarController: NSObject {
             button.action = #selector(statusBarButtonClicked(_:))
             button.target = self
             button.sendAction(on: [.leftMouseUp, .rightMouseUp])
-            button.toolTip = "TopDock - Սեղմեք բացելու համար"
+            updateTooltip()
         }
+
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(languageDidChange),
+            name: .topDockLanguageDidChange,
+            object: nil
+        )
 
         // Global hotkey monitor for Option + Space
         eventMonitor = NSEvent.addGlobalMonitorForEvents(matching: .keyDown) { event in
@@ -40,11 +47,27 @@ public final class StatusBarController: NSObject {
         }
     }
 
+    @objc private func languageDidChange() {
+        updateTooltip()
+    }
+
+    private func updateTooltip() {
+        let lang = DockConfig.shared.language
+        statusItem?.button?.toolTip = L10n.text(
+            "TopDock — Click to open",
+            hy: "TopDock - Սեղմեք բացելու համար",
+            lang: lang
+        )
+    }
+
     private func showContextMenu(for button: NSStatusBarButton) {
+        let lang = DockConfig.shared.language
         let menu = NSMenu()
 
         let toggleItem = NSMenuItem(
-            title: DockPanelController.shared.isVisible ? "Թաքցնել TopDock-ը" : "Ցույց տալ TopDock-ը",
+            title: DockPanelController.shared.isVisible
+                ? L10n.text("Hide TopDock", hy: "Թաքցնել TopDock-ը", lang: lang)
+                : L10n.text("Show TopDock", hy: "Ցույց տալ TopDock-ը", lang: lang),
             action: #selector(toggleFromMenu),
             keyEquivalent: ""
         )
@@ -54,7 +77,7 @@ public final class StatusBarController: NSObject {
         menu.addItem(NSMenuItem.separator())
 
         let settingsItem = NSMenuItem(
-            title: "Կարգավորումներ...",
+            title: L10n.text("Settings...", hy: "Կարգավորումներ...", lang: lang),
             action: #selector(openSettingsFromMenu),
             keyEquivalent: ","
         )
@@ -64,7 +87,7 @@ public final class StatusBarController: NSObject {
         menu.addItem(NSMenuItem.separator())
 
         let quitItem = NSMenuItem(
-            title: "Փակել TopDock-ը",
+            title: L10n.text("Quit TopDock", hy: "Փակել TopDock-ը", lang: lang),
             action: #selector(quitApp),
             keyEquivalent: "q"
         )

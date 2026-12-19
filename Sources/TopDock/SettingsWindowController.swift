@@ -17,6 +17,7 @@ public final class SettingsWindowController: NSObject, NSWindowDelegate {
         }
 
         if let win = window {
+            win.title = L10n.text("TopDock Settings", hy: "TopDock Կարգավորումներ", lang: DockConfig.shared.language)
             win.makeKeyAndOrderFront(nil)
             NSApp.activate(ignoringOtherApps: true)
             return
@@ -33,7 +34,7 @@ public final class SettingsWindowController: NSObject, NSWindowDelegate {
         )
 
         win.center()
-        win.title = "TopDock Կարգավորումներ"
+        win.title = L10n.text("TopDock Settings", hy: "TopDock Կարգավորումներ", lang: DockConfig.shared.language)
         win.contentViewController = hostingController
         win.isReleasedWhenClosed = false
         win.delegate = self
@@ -51,8 +52,18 @@ public final class SettingsWindowController: NSObject, NSWindowDelegate {
         }
 
         self.window = win
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(updateWindowTitle),
+            name: .topDockLanguageDidChange,
+            object: nil
+        )
         win.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
+    }
+
+    @objc private func updateWindowTitle() {
+        window?.title = L10n.text("TopDock Settings", hy: "TopDock Կարգավորումներ", lang: DockConfig.shared.language)
     }
 
     @objc private func handleCloseButtonClicked() {

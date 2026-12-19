@@ -2,12 +2,25 @@ import Foundation
 import Combine
 
 public enum SettingsTab: String, CaseIterable, Identifiable {
-    case pinnedApps = "Հավելվածներ"
-    case appearance = "Արտաքին տեսք"
-    case behavior = "Վարքագիծ"
-    case about = "Ծրագրի մասին"
+    case pinnedApps = "pinnedApps"
+    case appearance = "appearance"
+    case behavior = "behavior"
+    case about = "about"
 
     public var id: String { rawValue }
+
+    public func localizedTitle(for lang: AppLanguage) -> String {
+        switch (self, lang) {
+        case (.pinnedApps, .en): return "Apps"
+        case (.pinnedApps, .hy): return "Հավելվածներ"
+        case (.appearance, .en): return "Appearance"
+        case (.appearance, .hy): return "Արտաքին տեսք"
+        case (.behavior, .en): return "Behavior"
+        case (.behavior, .hy): return "Վարքագիծ"
+        case (.about, .en): return "About"
+        case (.about, .hy): return "Ծրագրի մասին"
+        }
+    }
 
     public var systemIcon: String {
         switch self {
